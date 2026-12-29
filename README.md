@@ -1,0 +1,41 @@
+# mherrera3d website
+
+Portfolio of Mariana Herrera Tovar. Next.js, React Three Fiber, drei, GSAP and Lenis, exported as plain files.
+
+```
+pnpm install
+pnpm dev      # work on it
+pnpm build    # makes the finished site in "out"
+python3 scripts/serve.py   # shows "out" at http://localhost:4190
+```
+
+## Where things are
+
+| To change | Open |
+| --- | --- |
+| The list of works in the two moving rows and in Motion, 3D Art and Branding | `lib/works.ts` |
+| The texts and images of a project page | `lib/projects.ts` |
+| The five projects of the home page | `components/worlds.tsx` |
+| The 3D logo of the entrance and how it flaps | `components/Owl.tsx` |
+| The black wings that bring in the next project | `lib/wipe.ts` |
+| The 3D project pages (buttons on the left, image on the right) | `components/Viewer.tsx` |
+| The dynamic island with the renders | `components/Island.tsx` |
+| The product taken apart | `components/Breakdown.tsx` |
+| The branding pages | `components/BrandPage.tsx` |
+| The pages of the menu | `app/work/page.tsx`, `components/Shelf.tsx` (Motion, 3D Art, Branding), `components/About.tsx` |
+| The menu itself | `components/Nav.tsx` |
+| The black wings between pages | `components/Passage.tsx` |
+| Entrance and header of the home page | `components/Site.tsx` |
+| Colors, type and layout | `app/globals.css` |
+| Where the videos are served from | `lib/media.ts` |
+
+## How the renders move
+
+`pnpm sequences` turns transparent PNG renders into light WebP sequences in `public/seq`, one set for computers and one for phones. `lib/player.ts` draws them on a canvas from the scroll position.
+`pnpm thumbs` makes the cards of the rows, the stills of the island (at the size of the render) and the images of the project pages. Both scripts only read the original renders.
+
+`blender/breakdown.py` renders every part of a product on its own, in its place, and writes how far it travels. `pnpm thumbs breakdown` trims those layers and writes their outline to `lib/breakdown.json`, and the page moves them. `blender/plans.py` says how each product comes apart, and `blender/coffee.py` renders the tins without background. None of them saves the original .blend.
+
+## Videos
+
+They play from `public/media` and are left out of git because of their size. The large pictures that `pnpm thumbs` starts from (`source-images`) stay out too. Online, put them on a CDN and set `NEXT_PUBLIC_MEDIA_URL` to its address.

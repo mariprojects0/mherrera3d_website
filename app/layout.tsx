@@ -1,0 +1,29 @@
+import type { Metadata, Viewport } from "next";
+import type { ReactNode } from "react";
+import { Anton, Cormorant, Fraunces, IBM_Plex_Mono, Instrument_Sans, Nunito, Syne } from "next/font/google";
+import { Passage } from "@/components/Passage";
+import "./globals.css";
+
+// The site speaks in Syne and Instrument Sans. Each project brings the type of its own film.
+const syne = Syne({ subsets: ["latin"], weight: ["700", "800"], variable: "--syne" });
+const sans = Instrument_Sans({ subsets: ["latin"], weight: ["400", "600"], variable: "--sans" });
+const nunito = Nunito({ subsets: ["latin"], weight: "900", variable: "--nunito" });
+const fraunces = Fraunces({ subsets: ["latin"], weight: "800", variable: "--fraunces" });
+const anton = Anton({ subsets: ["latin"], weight: "400", variable: "--anton" });
+const mono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "600"], variable: "--mono" });
+const cormorant = Cormorant({ subsets: ["latin"], weight: ["500", "600"], variable: "--cormorant" });
+
+export const metadata: Metadata = {
+  title: { default: "Mariana Herrera Tovar | 3D Artist & Motion Designer", template: "%s | Mariana Herrera Tovar" },
+  description: "3D product animation and title sequences by Mariana Herrera Tovar, a 3D motion designer from Colombia based in Atlanta.",
+  icons: { icon: "/logo/mark.svg" },
+};
+export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#000000" };
+
+export default function Layout({ children }: { children: ReactNode }) {
+  return (
+    <html lang="en" className={`${syne.variable} ${sans.variable} ${nunito.variable} ${cormorant.variable} ${anton.variable} ${fraunces.variable} ${mono.variable}`}>
+      <body>{children}<Passage /></body>
+    </html>
+  );
+}

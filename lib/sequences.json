@@ -1,0 +1,47 @@
+{
+  "halo/rock": {
+    "frames": 31,
+    "w": 1280,
+    "h": 1080
+  },
+  "halo/burst": {
+    "frames": 48,
+    "w": 1600,
+    "h": 900
+  },
+  "halo/bloom": {
+    "frames": 61,
+    "w": 1080,
+    "h": 1560
+  },
+  "halo/necklace": {
+    "frames": 96,
+    "w": 1160,
+    "h": 1080
+  },
+  "jbl/turn": {
+    "frames": 136,
+    "w": 800,
+    "h": 1200
+  },
+  "coffee/turn": {
+    "frames": 43,
+    "w": 720,
+    "h": 1080
+  },
+  "coffee/pair": {
+    "frames": 41,
+    "w": 1080,
+    "h": 1160
+  },
+  "instax/wake": {
+    "frames": 62,
+    "w": 1000,
+    "h": 1344
+  },
+  "instax/hey": {
+    "frames": 77,
+    "w": 1000,
+    "h": 1344
+  }
+}
