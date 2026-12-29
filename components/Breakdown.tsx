@@ -1,6 +1,7 @@
 "use client";
 // The product taken apart, on a drawing sheet. Every part is its own render, so it can come apart, go back together,
-// and answer to the mouse. Names stand at the sides, each with one straight line to its part.
+// and answer to the mouse. Names stand at the sides, each with one straight line to its part and how it was made.
+// On phones there is only room for the names: a tap on a part says how it was made.
 import { useEffect, useMemo, useRef, useState } from "react";
 import data from "@/lib/breakdown.json";
 import type { View } from "@/lib/projects";
@@ -89,7 +90,8 @@ export function Breakdown({ slug, name, alt, note, labels, on }: Props) {
     for (const { name: n, box, go } of parts) { const d = Math.max(Math.abs((x - go[0] - box[0]) / box[2] - 0.5), Math.abs((y - go[1] - box[1]) / box[3] - 0.5)) * 2; if (d < near) { near = d; best = n; } }
     setHot(best);
   };
-  const point = (n: string | null) => ({ onPointerEnter: () => setHot(n), onPointerLeave: () => setHot(null) });
+  const leave = (e: React.PointerEvent) => { if (e.pointerType === "mouse") setHot(null); }; // after a tap, the part stays chosen
+  const point = (n: string) => ({ onPointerEnter: () => setHot(n), onPointerLeave: leave });
   return (
     <figure ref={sheet} className="paper" data-open={open} data-hot={hot !== null} aria-label={alt}>
       <i className="reg" /><i className="reg" /><i className="reg" /><i className="reg" />
@@ -97,7 +99,7 @@ export function Breakdown({ slug, name, alt, note, labels, on }: Props) {
       {plan && (
         <>
           <svg className="guides" width={size.w} height={size.h} aria-hidden="true"><path d={plan.guides} /></svg>
-          <div className="layers" onPointerMove={find} onPointerLeave={() => setHot(null)} style={{ transformOrigin: `${plan.whole.cx}px ${plan.whole.cy}px`, transform: open ? "none" : `translate(${plan.whole.x}px, ${plan.whole.y}px) scale(${plan.whole.grow})` }}>
+          <div className="layers" onPointerDown={find} onPointerMove={find} onPointerLeave={leave} style={{ transformOrigin: `${plan.whole.cx}px ${plan.whole.cy}px`, transform: open ? "none" : `translate(${plan.whole.x}px, ${plan.whole.y}px) scale(${plan.whole.grow})` }}>
             {parts.map((p, i) => (
               <img key={p.file} src={`/work/${slug}/parts/${p.file}.webp`} alt="" draggable={false} data-hot={hot === p.name}
                 style={{ left: plan.ox + plan.u * p.box[0], top: plan.oy + plan.u * p.box[1], width: plan.u * p.box[2], transform: open ? `translate(${plan.u * p.go[0]}px, ${plan.u * p.go[1]}px)` : "none", transitionDelay: `${(open ? parts.length - 1 - i : i) * 35}ms, 0s` }} />
@@ -112,7 +114,7 @@ export function Breakdown({ slug, name, alt, note, labels, on }: Props) {
           </dl>
         </>
       )}
-      <p className="motto">{note}</p>
+      <p className="motto" aria-live="polite">{!plan?.small ? note : (open && labels.find(([n]) => n === hot)?.[1]) || "Tap a part to see how it was made."}</p>
       <button type="button" className="apart" onClick={() => setOpen(!open)}>{open ? "Put it together" : "Take it apart"}</button>
     </figure>
   );

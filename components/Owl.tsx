@@ -1,6 +1,6 @@
 "use client";
 // The logo of the entrance in 3D, breathing: a slow, soft wingbeat and nothing else.
-// On phones it says hello first: two clear wingbeats, that calm down into the soft one.
+// On phones, where it is small, the first wingbeat comes a little sooner and opens a little more.
 import { Suspense, useEffect, useMemo, useRef } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Environment, Lightformer, useGLTF } from "@react-three/drei";
@@ -11,7 +11,7 @@ const HALF = Math.tan((12 * Math.PI) / 180); // half of the 24° lens
 const MODEL = "/logo/logo_3d.glb";
 const BEAT = 6.5; //   seconds for one wingbeat
 const REACH = 0.42; // how far the wings open, as a share of the full animation
-const HELLO = { beat: 1.9, reach: 0.95, from: 2.4, to: 5.2 }; // phones: the first wingbeats, and between which seconds they calm down
+const HELLO = { beat: 4.4, reach: 0.52, from: 2.5, to: 7 }; // phones: the first wingbeat, and between which seconds it calms down
 useGLTF.preload(MODEL, false, false);
 
 function Studio() {
@@ -46,12 +46,12 @@ function Owl() {
   useFrame((_, dt) => {
     const step = Math.min(dt, 0.05), { mixer, action, bones } = rig;
     clock.current += step;
-    const hello = narrow ? 1 - smooth(HELLO.from, HELLO.to, clock.current) : 0; // small enough to stay for people who ask for less motion
-    const t = calm ? 0 : clock.current;
+    const hello = narrow ? 1 - smooth(HELLO.from, HELLO.to, clock.current) : 0;
+    const t = calm ? 0 : clock.current; // for people who ask for less motion the logo stays in its place, and only the wings breathe
     beats.current += step / lerp(BEAT, HELLO.beat, hello);
     action.time = 1.6 + (beats.current % 1) * 1.75; // one full beat of the animation, which loops cleanly
     mixer.update(0);
-    const reach = lerp(calm ? 0 : REACH, HELLO.reach, hello) * Math.min(1, clock.current / (narrow ? 0.7 : 2.5));
+    const reach = lerp(REACH, HELLO.reach, hello) * Math.min(1, clock.current / (narrow ? 1.2 : 2.5));
     for (const [b, rest] of bones) b.quaternion.slerpQuaternions(rest, b.quaternion.clone(), reach);
     turn.current.rotation.set(Math.sin(t * 0.45) * 0.03, Math.sin(t * 0.32) * 0.13, 0);
   });

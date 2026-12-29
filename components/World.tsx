@@ -47,7 +47,7 @@ export function World({ id, name, say, ink, length, clips = [], paint, words, en
     player?.onPaint(() => paint!(player, at.p));
 
     const ctx = gsap.context((self) => {
-      const wipe = (p: number) => { change(p, box, box.clientWidth, box.clientHeight); el.dataset.in = String(p > 0.72); };
+      const wipe = (p: number) => { el.dataset.in = String(change(p, box, box.clientWidth, box.clientHeight)); };
       wipe(0);
       ScrollTrigger.create({ trigger: el, start: "top top", end: () => "+=" + innerHeight * WIPE, onUpdate: (s) => wipe(s.progress), onRefresh: (s) => wipe(s.progress) });
 

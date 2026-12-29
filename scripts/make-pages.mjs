@@ -68,14 +68,10 @@ for (const [g, list] of Object.entries(PICTURES)) if (want(g)) for (const [n, fi
   const i = await sharp(HERE + file).rotate().resize({ width: 2200, withoutEnlargement: true }).flatten({ background: '#fff' }).webp({ quality: 84, effort: 5 }).toFile(`${OUT}${g}/${n}.webp`);
   (sizes[g] ??= {})[n] = [i.width, i.height];
 });
-// Pictures beside the description that are shown whole: the coat without the credit, the complete title, and the two logos
+// Pictures beside the description that are shown whole: the coat without the credit, and the complete title
 const cut = async (g, n, file, [x, y, cw, ch]) => { const m = await sharp(file).metadata(); await sharp(file).extract({ left: Math.round(x * m.width), top: Math.round(y * m.height), width: Math.round(cw * m.width), height: Math.round(ch * m.height) }).webp({ quality: 88, effort: 5 }).toFile(`${OUT}${g}/cover-${n}.webp`); };
 if (want('spionen')) jobs.push(() => cut('spionen', 'coat', w('spionen-coat.png'), [0.312, 0.1, 0.375, 0.9]));
 if (want('coronel')) jobs.push(() => cut('coronel', 'title', r('El_Coronel', 'CORONEL_title_60fps', 400), [0.1, 0.06, 0.5, 0.74]));
-if (want('logos')) jobs.push(async () => {
-  const two = await Promise.all(['xbox', 'lockheed'].map((n) => sharp(w(`logos-${n}.png`)).resize(1200, 675, { fit: 'cover' }).toBuffer()));
-  await sharp({ create: { width: 1200, height: 1350, channels: 3, background: '#000' } }).composite([{ input: two[0], left: 0, top: 0 }, { input: two[1], left: 0, top: 675 }]).webp({ quality: 88, effort: 5 }).toFile(`${OUT}logos/cover-both.webp`);
-});
 await Promise.all(Array.from({ length: 5 }, async () => { while (jobs.length) await jobs.shift()(); }));
 // the same order as above, whatever finished first
 for (const g of Object.keys(STILLS)) sizes[g] = Object.fromEntries([...Object.keys(STILLS[g]), ...Object.keys(PICTURES[g] ?? {})].filter((n) => sizes[g]?.[n]).map((n) => [n, sizes[g][n]]));

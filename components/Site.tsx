@@ -33,7 +33,7 @@ export default function Site() {
     gsap.ticker.add(tick); gsap.ticker.lagSmoothing(0);
 
     const ctx = gsap.context(() => {
-      const wipe = (p: number) => { change(p, pin.current!, innerWidth, pin.current!.clientHeight); all.current!.dataset.in = String(p > 0.72); };
+      const wipe = (p: number) => { all.current!.dataset.in = String(change(p, pin.current!, innerWidth, pin.current!.clientHeight)); };
       wipe(0);
       ScrollTrigger.create({ trigger: all.current, start: "top top", end: () => "+=" + innerHeight * WIPE, onUpdate: (s) => wipe(s.progress), onRefresh: (s) => wipe(s.progress) });
     });

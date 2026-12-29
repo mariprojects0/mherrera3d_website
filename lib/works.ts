@@ -30,3 +30,7 @@ export const works: Work[] = [
 
 export const kinds: Kind[] = ["Motion", "3D Art", "Branding"];
 export const slug = (k: Kind) => k.toLowerCase().replace(" ", "-");
+
+// the ground of each page, which the wings bring in before the page itself
+const GROUND: Record<string, string> = { "/": "#1d1611", "/work/": "#000", "/about/": "#eae2d6", "/work/jbl/": "#ff5a15", "/work/instax/": "#a99fe6", "/work/ginos/": "#fdf6e6", "/work/masxmenos/": "#f4f3ea" };
+export const ground = (path: string) => GROUND[path] ?? works.find((w) => w.href === path || `/${slug(w.kind)}/` === path)?.tint ?? "#0b0908";

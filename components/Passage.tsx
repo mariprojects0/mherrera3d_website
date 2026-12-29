@@ -1,20 +1,23 @@
 "use client";
-// Going from one page to another: the same black wings of the home page rise over the screen and pull the next page up.
+// Going from one page to another: the same thin black wings of the home page sweep up the screen and pull the color of the next page behind them.
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
-import { wingHeight, wings } from "@/lib/wipe";
+import { stroke, wingHeight, wings } from "@/lib/wipe";
+import { ground } from "@/lib/works";
 
 export function Passage() {
-  const router = useRouter(), path = usePathname(), ink = useRef<HTMLDivElement>(null);
-  const trip = useRef<{ from: string } | null>(null);
+  const router = useRouter(), path = usePathname(), box = useRef<HTMLDivElement>(null);
+  const trip = useRef<{ menu: boolean } | null>(null), run = useRef<gsap.core.Tween | null>(null);
 
-  // `over` is how far the wings have covered the old page, `out` how far they have left the new one, both from 0 to 1
-  const draw = (over: number, out: number) => {
-    const w = innerWidth, h = innerHeight, lift = wingHeight(w, h) * 1.16, y = (k: number) => h + lift - k * (h + lift + 12), beat = 0.14 * Math.cos((over + out) * Math.PI * 0.9);
-    ink.current!.style.visibility = over > 0 && out < 1 ? "visible" : "hidden";
-    ink.current!.style.clipPath = `path(evenodd, "${wings(y(over), w, h, beat)}${out > 0 ? wings(y(out), w, h, beat) : ""}")`;
+  // k is how far the wings have flown, from 0 to 1. The phone's menu is black already: from there, the black leaves with the wings
+  const draw = (k: number, menu: boolean) => {
+    const w = innerWidth, h = innerHeight, rise = wingHeight(w, h) * 1.16, y = h + rise - k * (h + rise + stroke(w, h) * 1.3 + 12), beat = 0.14 * Math.cos(k * Math.PI * 1.4);
+    const [color, ink] = box.current!.children as unknown as HTMLElement[], under = wings(y, w, h, beat, true);
+    color.style.clipPath = menu ? "inset(100%)" : `path("${under}")`;
+    ink.style.clipPath = `path(evenodd, "${menu ? `M0 0H${w}V${h + 4}H0Z` : wings(y, w, h, beat)}${under}")`;
   };
+  const show = (on: boolean) => gsap.set(box.current, { visibility: on ? "visible" : "hidden", opacity: 1 });
 
   useEffect(() => {
     const inside = (e: Event) => {
@@ -30,10 +33,12 @@ export function Passage() {
       if (trip.current) return;
       const to = a.pathname + a.hash;
       if (matchMedia("(prefers-reduced-motion: reduce)").matches) { router.push(to); return; }
-      const mine = (trip.current = { from: location.pathname });
+      const menu = !!a.closest("dialog"), mine = (trip.current = { menu }), s = { k: 0 };
       router.prefetch(to);
-      const s = { k: 0 };
-      gsap.to(s, { k: 1, duration: 0.7, ease: "power2.inOut", onUpdate: () => draw(s.k, 0), onComplete: () => router.push(to) });
+      (box.current!.firstChild as HTMLElement).style.background = ground(a.pathname);
+      run.current?.kill();
+      draw(0, menu); show(true);
+      run.current = menu ? gsap.delayedCall(0.35, () => router.push(to)) : gsap.to(s, { k: 1, duration: 0.85, ease: "power2.inOut", onUpdate: () => draw(s.k, false), onComplete: () => router.push(to) });
       // if the next page does not arrive, go there the usual way
       setTimeout(() => { if (trip.current === mine && location.pathname !== a.pathname) location.href = to; }, 5000);
     };
@@ -43,12 +48,16 @@ export function Passage() {
     return () => { document.removeEventListener("click", click); document.removeEventListener("pointerover", near); };
   }, [router]);
 
+  // the next page is here
   useEffect(() => {
-    if (!trip.current || trip.current.from === path) return;
-    const s = { k: 0 };
-    const t = gsap.to(s, { k: 1, duration: 0.85, delay: 0.12, ease: "power2.inOut", onUpdate: () => draw(1, s.k), onComplete: () => { trip.current = null; draw(0, 1); } });
-    return () => { t.kill(); trip.current = null; draw(0, 1); };
+    const was = trip.current, s = { k: 0 }, done = () => show(false);
+    trip.current = null;
+    run.current?.kill();
+    if (!was) { done(); return; }
+    run.current = was.menu
+      ? gsap.to(s, { k: 1, duration: 0.85, delay: 0.1, ease: "power2.inOut", onUpdate: () => draw(s.k, true), onComplete: done })
+      : gsap.to(box.current, { opacity: 0, duration: 0.45, delay: 0.08, ease: "none", onComplete: done });
   }, [path]);
 
-  return <div ref={ink} className="passage" aria-hidden="true" />;
+  return <div ref={box} className="passage" aria-hidden="true"><i /><i /></div>;
 }

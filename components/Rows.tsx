@@ -7,6 +7,7 @@ import { works, type Work } from "@/lib/works";
 
 const SHAPES = [1.62, 1.28, 1.78, 1.12, 1.46]; // width of the cards, for one of height
 const SPEED = 38; // px per second
+const SLOW = 24; //  the same, for people who ask for less motion: the rows still move on their own, slower and without following the scroll
 
 function Card({ work, shape, copy }: { work: Work; shape: number; copy: boolean }) {
   return (
@@ -34,7 +35,7 @@ function Row({ list, way, from, wheel }: { list: Work[]; way: 1 | -1; from: numb
       if (!s.seen) return;
       s.v += ((s.over ? 0 : 1) - s.v) * (1 - Math.exp(-dt * 4));
       s.fling *= Math.exp(-dt * 3.2);
-      if (!s.drag) s.x += way * ((calm ? 0 : SPEED * s.v * dt) + clamp(page, -60, 60) * 0.16 * (calm ? 0 : 1)) + s.fling * dt;
+      if (!s.drag) s.x += way * ((calm ? SLOW : SPEED) * s.v * dt + clamp(page, -60, 60) * 0.16 * (calm ? 0 : 1)) + s.fling * dt;
       const step = s.push * (1 - Math.exp(-dt * 5)); s.push -= step; s.x += step; // the arrows
       const at = ((s.x % half) + half) % half;
       tr.style.transform = `translate3d(${(at - half).toFixed(2)}px,0,0)`;
@@ -57,7 +58,9 @@ function Row({ list, way, from, wheel }: { list: Work[]; way: 1 | -1; from: numb
     if (wheel) addEventListener("wheel", roll, { passive: true });
     // with the keyboard, the row brings the chosen card into view
     const focus = (e: FocusEvent) => {
-      el.scrollLeft = 0; s.over = true; s.fling = 0;
+      el.scrollLeft = 0;
+      if (!(e.target as HTMLElement).matches(":focus-visible")) return; // a finger or the mouse
+      s.over = true; s.fling = 0;
       const r = (e.target as HTMLElement).getBoundingClientRect(), b = el.getBoundingClientRect();
       if (r.left < b.left + 20 || r.right > b.right - 20) s.x += b.left + (b.width - r.width) / 2 - r.left;
     };

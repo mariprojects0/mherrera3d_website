@@ -18,7 +18,7 @@ python3 scripts/serve.py   # shows "out" at http://localhost:4190
 | The five projects of the home page | `components/worlds.tsx` |
 | How each of them shares the screen with its text on phones | `share`, in `components/worlds.tsx` |
 | The 3D logo of the entrance and how it flaps | `components/Owl.tsx` |
-| The black wings that bring in the next project | `lib/wipe.ts` |
+| The black wings that bring in the next project, and how thin they are | `lib/wipe.ts` |
 | The 3D project pages (buttons on the left, image on the right) | `components/Viewer.tsx` |
 | The dynamic island with the renders | `components/Island.tsx` |
 | The product taken apart | `components/Breakdown.tsx` |
