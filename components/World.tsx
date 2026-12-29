@@ -1,5 +1,5 @@
 "use client";
-// One project as a full screen: black wings pull it up with the scroll, and then its story plays by itself, once.
+// One project as a full screen: black wings pull it up with the scroll, and then its story plays by itself, every time someone comes down to it.
 // Its name comes behind the product, and halfway come a short line and the way in. Nothing stops the visitor from going on.
 import { useEffect, useRef, type ReactNode } from "react";
 import gsap from "gsap";
@@ -13,7 +13,7 @@ gsap.registerPlugin(ScrollTrigger);
  *  `below`: the name goes under the product instead of over it. */
 type Share = { size: [number, number]; over: number; wide: number; below?: boolean };
 const HOLD = 0.5; //  screens of scroll the project stays, between its wings and the next ones
-const ARRIVED = 0.62; //  how far the wings are when the story starts
+const ARRIVED = 0.72; //  how far the wings are when the story starts
 const PATIENCE = 2.5; //  the most it waits for its files, in seconds
 const MENU = 74, GAP = 14; // px kept free for the menu, and between the product and the text
 
@@ -47,7 +47,7 @@ export function World({ id, name, say, ink, seconds, clips, paint, words, way, s
     const el = root.current!, box = pin.current!;
     const player = new Player(canvas.current!, clips);
     const at = { s: 0 };
-    let told = false, gone = false;
+    let told = false, visit = 0;
     player.onPaint(() => paint(player, at.s));
 
     const ctx = gsap.context((self) => {
@@ -57,13 +57,20 @@ export function World({ id, name, say, ink, seconds, clips, paint, words, way, s
       words(tl, q);
       tl.set(q(".tag"), { autoAlpha: 1 }, way).fromTo(q(".tag > *"), { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, stagger: 0.12, ease: "power3.out" }, way);
 
-      // whoever comes back finds it finished, and so does whoever lands further down the page
+      // whoever comes back up from below finds it finished, and so does whoever lands further down the page
       const tell = () => {
         told = true;
         if (el.getBoundingClientRect().bottom <= innerHeight + 2) { tl.progress(1); return; }
-        Promise.race([player.ready(), new Promise((r) => setTimeout(r, PATIENCE * 1000))]).then(() => { if (!gone) tl.play(); });
+        const mine = ++visit;
+        Promise.race([player.ready(), new Promise((r) => setTimeout(r, PATIENCE * 1000))]).then(() => { if (mine === visit) tl.play(); });
       };
-      const wipe = (p: number) => { el.dataset.in = String(change(p, box, box.clientWidth, box.clientHeight)); if (p > ARRIVED && !told) tell(); };
+      // whoever is above it again, with the project out of sight, will see the story from the start
+      const forget = () => { told = false; visit++; tl.pause(0); player.again(); };
+      const wipe = (p: number) => {
+        el.dataset.in = String(change(p, box, box.clientWidth, box.clientHeight));
+        if (p > ARRIVED && !told) tell();
+        else if (p <= 0 && told) forget();
+      };
       wipe(0);
       ScrollTrigger.create({ trigger: el, start: "top top", end: () => "+=" + innerHeight * WIPE, onUpdate: (s) => wipe(s.progress), onRefresh: (s) => wipe(s.progress) });
     }, el);
@@ -86,7 +93,7 @@ export function World({ id, name, say, ink, seconds, clips, paint, words, way, s
     };
     const fits = new ResizeObserver(settle);
     [stage, tag, word].forEach((e) => fits.observe(e));
-    return () => { gone = true; ctx.revert(); near.disconnect(); ro.disconnect(); fits.disconnect(); player.destroy(); };
+    return () => { visit++; ctx.revert(); near.disconnect(); ro.disconnect(); fits.disconnect(); player.destroy(); };
   }, []);
 
   return (

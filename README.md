@@ -33,7 +33,7 @@ python3 scripts/serve.py   # shows "out" at http://localhost:4190
 
 ## How the renders move
 
-`pnpm sequences` turns transparent PNG renders into light WebP sequences in `public/seq`, one set for computers and one for phones. `lib/player.ts` loads them, the project on the screen first, and draws them on a canvas. The scroll only brings a project in: then its story plays by itself, once.
+`pnpm sequences` turns transparent PNG renders into light WebP sequences in `public/seq`, one set for computers and one for phones. `lib/player.ts` loads them, the project on the screen first, and draws them on a canvas. The scroll only brings a project in: then its story plays by itself, every time someone comes down to it.
 `pnpm thumbs` makes the cards of the rows, the stills of the island (at the size of the render) and the images of the project pages. `pnpm pages` makes the pictures of the fourteen projects that came from the previous site, from the 60 fps renders and from `source-images/pages`. The three scripts only read the originals.
 
 `blender/breakdown.py` renders every part of a product on its own, in its place, and writes how far it travels. `pnpm thumbs breakdown` trims those layers and writes their outline to `lib/breakdown.json`, and the page moves them. `blender/plans.py` says how each product comes apart, and `blender/coffee.py` renders the tins without background. None of them saves the original .blend.

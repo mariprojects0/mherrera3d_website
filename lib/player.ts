@@ -31,11 +31,11 @@ class Clip {
   private got = 0;
   private stop = new AbortController();
   private seen: () => void = () => {};
-  private half: () => void = () => {};
+  private enough: () => void = () => {};
   /** something to show */
   first = new Promise<void>((done) => { this.seen = done; });
-  /** enough frames to play well */
-  ready = new Promise<void>((done) => { this.half = done; });
+  /** enough frames to start: the ones in between keep coming while it plays */
+  ready = new Promise<void>((done) => { this.enough = done; });
   constructor(public id: Key, public set: "d" | "m", private changed: () => void) {
     this.count = sequences[id][set];
   }
@@ -55,7 +55,7 @@ class Clip {
     } catch {}
     this.got++;
     if (this.got === Math.ceil(this.count / 8)) this.seen();
-    if (this.got === Math.ceil(this.count / 2)) this.half();
+    if (this.got === Math.ceil(this.count / 4)) this.enough();
   }
   /** Best decoded frame for position i, while the exact one is being decoded. */
   at(i: number) {
@@ -119,7 +119,7 @@ export class Player {
     if (!this.asked) { this.asked = true; all.forEach((c, k) => c.load(this.place, k)); }
     return all[0].first;
   }
-  /** Its project is on the screen: its files go first. Resolves when there is enough to play well. */
+  /** Its project is on the screen: its files go first. Resolves when there is enough to start. */
   ready() {
     this.load();
     for (const c of this.clips.values()) c.front = true;
@@ -128,6 +128,8 @@ export class Player {
   }
   /** The story is over: its last frame is all that stays in memory. */
   over() { for (const c of this.clips.values()) { c.front = false; c.near = 0; if (c !== this.last) c.rest(); } this.redraw(); }
+  /** The story goes back to its start, to be played again. */
+  again() { for (const c of this.clips.values()) c.near = NEAR; this.redraw(); }
   resize() {
     const r = this.canvas.getBoundingClientRect(), dpr = Math.min(devicePixelRatio, 2);
     this.w = r.width; this.h = r.height;
