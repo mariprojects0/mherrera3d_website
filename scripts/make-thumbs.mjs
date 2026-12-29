@@ -73,6 +73,7 @@ if (want('halo')) await all([
 if (want('instax')) await all([
   pic('instax/hey', `${HERE}instax-hey.png`, { w: 1080 }),
   board('instax', `${M}/Instax/Bocetos/instax-storyboard-2.png`),
+  pic('instax/hero', `${M}/Instax/60fps/Render/INSTAX_film_60fps/INSTAX_film_60fps_0780.png`, { w: 1000, trim: true }),
   pic('instax/viewport', `${HERE}instax-viewport.png`, { w: 1080 }),
 ]);
 if (want('jbl')) await all([
@@ -89,8 +90,8 @@ if (want('coffee')) {
 // name: [frame, light, dark, crop]. The colors make a soft glow behind the transparent render.
 const H = `${M}/Halo/60fps/Render`, J = `${M}/JBL/60fps/Render`, I = `${M}/Instax/60fps/Render`, O = `${M}/Owl_Coffee/60fps/Render`;
 const STILLS = {
-  halo: { rock: [`${H}/rock/HALO_rock_0159.png`, '#0d5a52', '#041a24'], burst: [`${H}/burst/HALO_burst_0225.png`, '#0f6a58', '#04222a'], gold: [`${H}/gold/HALO_gold_0505.png`, '#3a2413', '#120a05'], chain: [`${H}/chain/HALO_chain_0683.png`, '#6b3a1c', '#1a0d08'], flower: [`${H}/film_9x16_60fps/collar/@0990`, '#0a5a45', '#02241b', [0, 0.2, 1, 0.66]], petal: [`${H}/flower/HALO_flower_1099.png`, '#6b3a1c', '#1a0d08'] },
-  jbl: { hook: [`${J}/JBL_hook_16x9_60fps/JBL_hook_16x9_60fps_0142.png`, '#ff7a33', '#ff4e08'], front: [`${J}/JBL_7W_16x9_60fps/JBL_7W_16x9_60fps_0721.png`, '#fbf6ec', '#e6dccb'], play: [`${J}/JBL_film_60fps/JBL_film_60fps_0661.png`, '#ff7a33', '#ff4e08'], tilt: [`${J}/JBL_film_60fps/JBL_film_60fps_0425.png`, '#2f63ff', '#0d38d8', [0.06, 0.2, 0.88, 0.7]], back: [`${J}/JBL_film_60fps/JBL_film_60fps_0992.png`, '#ff7a33', '#ff4e08', [0.02, 0.2, 0.96, 0.7]] },
+  halo: { rock: [`${H}/rock/HALO_rock_0159.png`, '#0d5a52', '#041a24'], burst: [`${H}/burst/HALO_burst_0225.png`, '#0f6a58', '#04222a'], gold: [`${H}/gold/HALO_gold_0505.png`, '#3a2413', '#120a05'], chain: [`${H}/chain/HALO_chain_0683.png`, '#6b3a1c', '#1a0d08'], flower: [`${H}/film_9x16_60fps/collar/@0990`, '#0a5a45', '#02241b', [0, 0.2, 1, 0.66]], petal: [`${H}/flower/HALO_flower_1099.png`, '#6b3a1c', '#1a0d08'], necklace: [`${H}/necklace/HALO_necklace_1460.png`, '#6b3a1c', '#1a0d08', [0.2265, 0, 0.547, 1]] },
+  jbl: { hook: [`${J}/JBL_hook_16x9_60fps/JBL_hook_16x9_60fps_0142.png`, '#ff7a33', '#ff4e08'], front: [`${J}/JBL_7W_16x9_60fps/JBL_7W_16x9_60fps_0721.png`, '#fbf6ec', '#e6dccb', [0.15, -0.1, 0.7, 1.2]], play: [`${J}/JBL_film_60fps/JBL_film_60fps_0661.png`, '#ff7a33', '#ff4e08'], tilt: [`${J}/JBL_film_60fps/JBL_film_60fps_0477.png`, '#2f63ff', '#0d38d8', [0.175, 0.35, 0.9, 0.62]], back: [`${J}/JBL_film_60fps/JBL_film_60fps_0992.png`, '#ff7a33', '#ff4e08', [0.02, 0.2, 0.96, 0.7]] },
   coffee: { streak: [`${O}/OWL_film_60fps/OWL_film_60fps_0127.png`, 0, 0, [0, 0.2, 1, 0.68]], lid: [`${O}/OWL_lid_16x9_60fps/OWL_lid_16x9_60fps_0288.png`], row: [`${O}/OWL_row_16x9_60fps/OWL_row_16x9_60fps_0408.png`], tower: [`${O}/OWL_film_60fps/OWL_film_60fps_0408.png`], pair: [`${O}/OWL_film_60fps/OWL_film_60fps_0564.png`, 0, 0, [0, 0.14, 1, 0.7]] },
   instax: { lens: [`${I}/INSTAX_lens_16x9_60fps/INSTAX_lens_16x9_60fps_0101.png`, '#c9bff5', '#a99fe6'], hey: [`${I}/INSTAX_heyyou_16x9_60fps/INSTAX_heyyou_16x9_60fps_0327.png`, '#ffeaa6', '#fbd468'], closer: [`${I}/INSTAX_film_60fps/INSTAX_film_60fps_0477.png`, '#ffeaa6', '#fbd468', [0, 0.26, 1, 0.74]], button: [`${I}/INSTAX_film_60fps/INSTAX_film_60fps_0607.png`, '#d6f2e2', '#aeddc6'], photo: [`${I}/INSTAX_film_60fps/INSTAX_film_60fps_0955.png`, '#ffd9e2', '#f7b3c4', [0.06, 0.18, 0.88, 0.74]], oops: [`${I}/INSTAX_film_60fps/INSTAX_film_60fps_1215.png`, '#beb3f3', '#9b8fe2', [0.04, 0.13, 0.92, 0.66]] },
 };
@@ -100,7 +101,9 @@ if (want('stills')) {
     const src = file.includes('@') ? `${file.split('@')[0]}${fs.readdirSync(file.split('@')[0]).find((f) => f.endsWith(file.split('@')[1] + '.png'))}` : file;
     let im = sharp(src); const m = await im.metadata();
     const [x, y, w, h] = crop ? [Math.round(crop[0] * m.width), Math.round(crop[1] * m.height), Math.round(crop[2] * m.width), Math.round(crop[3] * m.height)] : [0, 0, m.width, m.height];
-    let out = await im.extract({ left: x, top: y, width: w, height: h }).png({ compressionLevel: 1 }).toBuffer();
+    // a crop bigger than the render leaves room around the product
+    const top = Math.max(0, -y), bottom = Math.max(0, y + h - m.height), left = Math.max(0, -x), right = Math.max(0, x + w - m.width);
+    let out = await im.extract({ left: x + left, top: y + top, width: w - left - right, height: h - top - bottom }).extend({ top, bottom, left, right, background: '#0000' }).png({ compressionLevel: 1 }).toBuffer();
     if (light) {
       const glow = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><defs><radialGradient id="g" cx=".5" cy=".46" r=".72"><stop offset="0" stop-color="${light}"/><stop offset="1" stop-color="${dark}"/></radialGradient></defs><rect width="100%" height="100%" fill="url(#g)"/></svg>`;
       out = await sharp(Buffer.from(glow)).composite([{ input: out }]).png({ compressionLevel: 1 }).toBuffer();

@@ -14,8 +14,8 @@ export type View = { key: string; title: string; text: string } & (
   /** the long text, in big letters, with the facts under it */
   | { story: { more: string[]; facts: [string, string][] } }
 );
-/** `tint` and `cover` are for the projects without colors of their own in globals.css: the ground of the page, and the picture beside the description */
-export type Scene = { slug: string; name: string; line: string; views: View[]; seo?: string; tint?: string; cover?: string };
+/** `tint` and `cover` are for the projects without colors of their own in globals.css: the ground of the page, and the picture beside the description. `hero`: a picture without background for that same place, instead of the product in layers */
+export type Scene = { slug: string; name: string; line: string; views: View[]; seo?: string; tint?: string; cover?: string; hero?: string };
 
 const board = (slug: string, alt: string, h = 1416): Picture => ({ src: `/work/${slug}/storyboard.webp`, alt, w: 2200, h, full: `/work/${slug}/storyboard.webp` });
 const film = (slug: string, poster: string) => ({ file: `${slug}-film.mp4`, poster: `/work/${poster}.webp`, sound: true, w: 1080, h: 1920 });
@@ -26,7 +26,7 @@ const own: Scene[] = [
     slug: "halo", name: "Halo", line: "Wear the first light",
     views: [
       { key: "film", title: "Film", text: "An emerald leaves the rock, meets the gold, and becomes a flower on a chain. 27 seconds, with sound.", video: film("halo", "halo/01-pendant") },
-      { key: "concept", title: "3D concept & details", text: "Follow one stone from the dark to the light. It starts as raw rock, and every scene brings it one step closer to being worn.", stills: [["rock", "Raw rock, with the crystals still inside"], ["burst", "It breaks, and one cut emerald is left"], ["gold", "Liquid gold fills the mold"], ["chain", "The links, still warm"], ["flower", "Six petals, all open"], ["petal", "Emerald, prong and polished gold"]] },
+      { key: "concept", title: "3D concept & details", text: "Follow one stone from the dark to the light. It starts as raw rock, and every scene brings it one step closer to being worn.", stills: [["rock", "Raw rock, with the crystals still inside"], ["burst", "It breaks, and one cut emerald is left"], ["gold", "Liquid gold fills the mold"], ["chain", "The links, still warm"], ["flower", "Six petals, all open"], ["petal", "Emerald, prong and polished gold"], ["necklace", "The full necklace"]] },
       { key: "breakdown", title: "Concept breakdown", text: "Six petals, each with its own stone, its own setting and its own prongs, so they can open one by one.", parts: { alt: "The pendant taken apart: center, prongs, emeralds, bail, gold petals and backing", note: "Six petals. One light.", labels: [["Center", "Holds the six petals.", "right"], ["Prongs", "Two small claws grip each stone.", "left", 0.22], ["Emeralds", "Pear cut, one per petal.", "left"], ["Bail", "Where it meets the chain.", "right"], ["Gold petals", "Polished gold settings.", "left"], ["Backing", "Throws light back into the stone.", "right"]] } },
       { key: "description", title: "Description", text: "A 3D jewelry film concept, told in raw rock, emerald and gold.", story: { more: ["I modeled the stones, the gold petals and the chain in Blender, then finished the motion, color and pacing in After Effects. The rock breaks, the gold closes around one emerald, and the flower opens petal by petal.", "The goal was a slow, precious reveal: from something buried in the dark to something you want to wear."], facts: [["Type", "Concept"], TOOLS, ["Length", "27 seconds, vertical"]] } },
       { key: "viewport", title: "Viewport", text: "The whole film in Blender, before the final render.", video: { file: "halo-viewport.mp4", poster: "/work/halo/viewport.webp", w: 1080, h: 1920 } },
@@ -56,7 +56,7 @@ const own: Scene[] = [
     ],
   },
   {
-    slug: "instax", name: "Instax Mini 13", line: "Don't blink",
+    slug: "instax", name: "Instax Mini 13", line: "Don't blink", hero: "/work/instax/hero.webp",
     views: [
       { key: "film", title: "Film", text: "A sleepy camera wakes up, looks around, and takes its own picture. Guess who blinked. 21 seconds, with sound.", video: film("instax", "instax/hey") },
       { key: "concept", title: "3D concept & details", text: "What if the camera was the character? The lens is its eye, the shutter is its blink, and the photo is the punch line.", stills: [["lens", "The eye, opening its eyelids"], ["hey", "Hey, you"], ["closer", "It asks you to come closer"], ["button", "The shutter button lights up"], ["photo", "Wait for it"], ["oops", "Guess who blinked"]] },
@@ -100,7 +100,7 @@ const before: Scene[] = [
     detail([["side", "The flare gun"], ["barrel", "The barrel"], ["grip", "The grip"], ["wire", "The wireframe"]]),
     say(["This prop was modeled in collaboration with a film and textured for a better showcase."], ["Made with", "Blender, Maya, Substance Painter, Marmoset Toolbag"]),
   ]),
-  page("spionen", "still-perfume", "A hybrid 3D title sequence for Spionen, made in Blender and After Effects, with dramatic spotlighting, flowing pearls and richly detailed objects.", [
+  page("spionen", "cover-coat", "A hybrid 3D title sequence for Spionen, made in Blender and After Effects, with dramatic spotlighting, flowing pearls and richly detailed objects.", [
     { key: "film", title: "Title sequence", text: "", video: clip("spionen-film", "spionen/still-coat", true) },
     detail([["coat", "The coat"], ["mic", "The microphone"], ["mirror", "The dressing table"], ["pearls", "The pearls"], ["lipstick", "The lipstick"], ["perfume", "The perfume"], ["roses", "The roses"]]),
     say(["My latest hybrid title sequence. I wanted to visualize the plot of this amazing historical movie, the drama from the spotlight, the smooth movement of the pearls and also the detail in the objects made me very proud of this exploration."], ["Type", "Exploration"], ["Made with", "Blender, After Effects"]),
@@ -136,7 +136,7 @@ const before: Scene[] = [
     say(["Hybrid Ad concept for Tiffany and Co. Had a lot of fun mixing these two approaches, working with one of my peers to achieve this final result of a very floral and shiny look."], ["Type", "Collaboration"], ["Made with", "Blender, Adobe Illustrator, Photoshop, Cinema 4D, After Effects"]),
     { key: "moodboard", title: "Moodboard", text: "", image: sheet("tiffany", "moodboard", "Moodboard: flowers, gems and cut paper") },
   ]),
-  page("coronel", "still-title", "A personal title sequence for El Coronel No Tiene Quien Le Escriba, using procedural textures and physics to evoke isolation and time's slow erosion.", [
+  page("coronel", "cover-title", "A personal title sequence for El Coronel No Tiene Quien Le Escriba, using procedural textures and physics to evoke isolation and time's slow erosion.", [
     { key: "film", title: "Title sequence", text: "", video: clip("coronel-film", "coronel/still-title", true) },
     { key: "logo", title: "Title animation", text: "", video: clip("coronel-title", "coronel/still-title") },
     detail([["title", "The title"], ["typewriter", "The typewriter"], ["pages", "The pages"], ["feathers", "The feathers"]]),
@@ -149,9 +149,9 @@ const before: Scene[] = [
     detail([["all", "The record player and the nightstand"], ["player", "The record player"], ["stand", "The nightstand"]]),
     say(["This scene was detailed and crafted for this film, recreating a vintage record player and nightstand."], ["Film", "Dahlia"], ["Made with", "Blender, Maya, Substance Painter, Marmoset Toolbag"]),
   ]),
-  page("logos", "still-xbox", "Hybrid 3D and 2D logo animation concepts for Xbox and Lockheed Martin, built in Blender and After Effects to show what makes each company unique.", [
+  page("logos", "cover-both", "Hybrid 3D and 2D logo animation concepts for Xbox and Lockheed Martin, built in Blender and After Effects to show what makes each company unique.", [
     { key: "film", title: "Film", text: "", video: clip("logos-film", "logos/still-xbox", true) },
-    detail([["xbox", "Xbox"], ["sphere", "The sphere, before the light"], ["lockheed", "Lockheed Martin"]]),
+    detail([["xbox", "Xbox"], ["lockheed", "Lockheed Martin"]]),
     say(["Hybrid Logo Animations concept for Xbox and Lockheed Martin. Showcasing the uniqueness of both companies."], ["Type", "Exploration"], ["Made with", "Blender, After Effects"]),
     { key: "storyboard", title: "Storyboard: Xbox", text: "", image: sheet("logos", "storyboard-xbox", "Storyboard of the Xbox logo, six frames") },
     { key: "storyboard-2", title: "Storyboard: Lockheed Martin", text: "", image: sheet("logos", "storyboard-lockheed", "Storyboard of the Lockheed Martin logo, six frames") },
@@ -165,7 +165,7 @@ const before: Scene[] = [
     { key: "cubes", title: "Cubes", text: "", video: clip("experiments-cubes", "experiments/clip-cubes", true) },
     { key: "glass", title: "Glass balls", text: "", video: clip("experiments-glass", "experiments/clip-glass", true) },
     { key: "scifi", title: "Sci-fi balls", text: "", video: clip("experiments-scifi", "experiments/clip-scifi", true, 1920, 1090) },
-    detail([["cubes", "Cubes"], ["tunnel", "Between the cubes"], ["glass", "Glass"], ["scifi", "Two materials"]]),
+    detail([["cubes", "Cubes"], ["glass", "Glass"], ["scifi", "Two materials"]]),
     say(["Testing and experimenting with multiple animations and materials."], ["Type", "Exploration"], ["Made with", "Blender, After Effects"]),
     { key: "viewport", title: "Viewport", text: "", stills: [["grey-cubes", "Cubes"], ["grey-glass", "Glass balls"], ["grey-scifi", "Sci-fi balls"]] },
   ]),

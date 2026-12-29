@@ -219,6 +219,7 @@ nav[aria-label="Main"] a:hover, nav[aria-label="Main"] a[aria-current] { backgro
 .fits .side h1 { font-size: clamp(30px, min(6vw, 11vh, calc((37vw - var(--pad)) / var(--word) / .98)), 108px); }
 .fits .story h2 { min-width: 0; font-size: clamp(16px, min(11cqmin, calc(38cqw / var(--word) / .98)), 104px); }
 .shot .story header > img { flex: none; height: 100%; max-width: 46%; object-fit: cover; border-radius: 14px; }
+.shot .story header > img.all { height: auto; max-height: 100%; min-height: 0; object-fit: contain; }
 .whole { position: relative; flex: none; height: 100%; max-width: 56%; }
 .shot .whole img { position: absolute; max-width: none; max-height: none; border-radius: 0; height: auto; }
 

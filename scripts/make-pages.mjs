@@ -19,7 +19,7 @@ const cor = 'elcoronelnotienequienleescriba__', w = (s) => HERE + s;
 // name: [file or layers, { light, dark: colors behind a transparent render, crop: [x, y, w, h] as fractions }]
 const STILLS = {
   northface: { pieces: [nf(300, 'background', 'logo')], logo: [w('thenorthface__1a7629.png')], detail: [w('thenorthface__61c135.png')], full: [nf(440, 'background', 'logo', 'text')] },
-  chance: { spray: [r('Chanel', 'scene1_16x9_60fps', 300, 'scene1')], cap: [w('takeyourchance__988a07.png')], purple: [r('Chanel', 'scene2_16x9_60fps', 180, 'scene2')], green: [r('Chanel', 'scene2_16x9_60fps', 270, 'scene2')], pink: [r('Chanel', 'scene2_16x9_60fps', 380, 'scene2')], three: [r('Chanel', 'scene3_16x9_60fps', 340, 'scene3')] },
+  chance: { spray: [r('Chanel', 'scene1_16x9_60fps', 300, 'scene1')], cap: [w('takeyourchance__988a07.png')], purple: [r('Chanel', 'scene2_16x9_60fps', 150, 'scene2')], green: [r('Chanel', 'scene2_16x9_60fps', 270, 'scene2')], pink: [r('Chanel', 'scene2_16x9_60fps', 392, 'scene2')], three: [r('Chanel', 'scene3_16x9_60fps', 340, 'scene3')] },
   flaregun: { side: [`${W}/Props/FlareGun/render1_Rendercam_backgroundon.png`], barrel: [`${W}/Props/FlareGun/closeup1_backgroundon.png`], grip: [`${W}/Props/FlareGun/closeup2_backgroundon.png`], wire: [w('flaregun__d060c5.jpg')] },
   spionen: { mic: [r('Spionen', 'SPIONEN_SHOT02_60fps', 80)], mirror: [r('Spionen', 'SPIONEN_SHOT03_60fps', 80)], coat: [w('spionen-coat.png')], pearls: [r('Spionen', 'SPIONEN_SHOT07_60fps', 80), { light: '#3a0d0f', dark: '#0d0304' }], lipstick: [r('Spionen', 'SPIONEN_SHOT08_60fps', 80), { light: '#3a0d0f', dark: '#0d0304' }], perfume: [r('Spionen', 'SPIONEN_SHOT09_60fps', 80), { light: '#3a0d0f', dark: '#0d0304' }], roses: [r('Spionen', 'SPIONEN_SHOT10_60fps', 80)] },
   pirate: { all: [`${W}/Props/piratescene/renderwebsiter001.png`], barrels: [`${W}/Props/piratescene/renderwebsiter.003.png`], tap: [`${W}/Props/piratescene/barrel_closeup.png`], sword: [`${W}/Props/piratescene/props_closeup.png`] },
@@ -29,9 +29,9 @@ const STILLS = {
   tiffany: { title: [w('tiffanyco__2707c1.jpg')], necklace: [w('tiffanyco__d1c6dc.jpg')], stone: [r('Tiffany', 'TIF_shot3_60fps', 92), { light: '#0f6f73', dark: '#062a35' }], gems: [r('Tiffany', 'TIF_shot5_60fps', 120), { light: '#0f6f73', dark: '#062a35' }], door: [w('tiffanyco__0f5734.jpg')], garden: [w('tiffanyco__e311a2.jpg')] },
   coronel: { typewriter: [w(cor + '5f4a59.png')], pages: [w(cor + '8ce033.png')], feathers: [w(cor + '529b46.png')], title: [r('El_Coronel', 'CORONEL_title_60fps', 400)] },
   vintage: { player: [`${W}/Props/Vintagescene/Record_final.png`], all: [`${W}/Props/Vintagescene/all_finalrender.png`], stand: [w('vintagescene__1cd99c.png')] },
-  logos: { sphere: [r('Xbox', 'XBOX_logo_60fps', 100), { light: '#0f3d14', dark: '#020602' }], xbox: [w('logos-xbox.png')], lockheed: [w('logos-lockheed.png')] },
+  logos: { xbox: [w('logos-xbox.png')], lockheed: [w('logos-lockheed.png')] },
   island: { wide: [w('desertedisland__466d7e.png')], cabin: [`${W}/Environments/island/closeup1png_rendercam3.png`, { light: '#4d5660', dark: '#343b44' }], grass: [`${W}/Environments/island/closeup2_rendercam3.png`, { light: '#4d5660', dark: '#343b44' }] },
-  experiments: { cubes: [w('cubeworld__225f23.jpg')], tunnel: [w('cubeworld__b3cad4.png')], glass: [w('cubeworld__d1e7fd.png')], scifi: [w('cubeworld__69ce55.png')], 'grey-cubes': [w('cubeworld__d471c8.png')], 'grey-glass': [w('cubeworld__6e3c8c.png'), { crop: [0.036, 0.04, 0.93, 0.88] }], 'grey-scifi': [w('cubeworld__a84df0.jpg')] },
+  experiments: { cubes: [w('cubeworld__225f23.jpg')], glass: [w('cubeworld__d1e7fd.png')], scifi: [w('cubeworld__69ce55.png')], 'grey-cubes': [w('cubeworld__d471c8.png')], 'grey-glass': [w('cubeworld__6e3c8c.png'), { crop: [0.036, 0.04, 0.93, 0.88] }], 'grey-scifi': [w('cubeworld__a84df0.jpg')] },
 };
 // whole pictures, shown at any size: storyboards, moodboards and covers
 const PICTURES = {
@@ -67,6 +67,14 @@ for (const [g, list] of Object.entries(PICTURES)) if (want(g)) for (const [n, fi
   fs.mkdirSync(`${OUT}${g}`, { recursive: true });
   const i = await sharp(HERE + file).rotate().resize({ width: 2200, withoutEnlargement: true }).flatten({ background: '#fff' }).webp({ quality: 84, effort: 5 }).toFile(`${OUT}${g}/${n}.webp`);
   (sizes[g] ??= {})[n] = [i.width, i.height];
+});
+// Pictures beside the description that are shown whole: the coat without the credit, the complete title, and the two logos
+const cut = async (g, n, file, [x, y, cw, ch]) => { const m = await sharp(file).metadata(); await sharp(file).extract({ left: Math.round(x * m.width), top: Math.round(y * m.height), width: Math.round(cw * m.width), height: Math.round(ch * m.height) }).webp({ quality: 88, effort: 5 }).toFile(`${OUT}${g}/cover-${n}.webp`); };
+if (want('spionen')) jobs.push(() => cut('spionen', 'coat', w('spionen-coat.png'), [0.312, 0.1, 0.375, 0.9]));
+if (want('coronel')) jobs.push(() => cut('coronel', 'title', r('El_Coronel', 'CORONEL_title_60fps', 400), [0.1, 0.06, 0.5, 0.74]));
+if (want('logos')) jobs.push(async () => {
+  const two = await Promise.all(['xbox', 'lockheed'].map((n) => sharp(w(`logos-${n}.png`)).resize(1200, 675, { fit: 'cover' }).toBuffer()));
+  await sharp({ create: { width: 1200, height: 1350, channels: 3, background: '#000' } }).composite([{ input: two[0], left: 0, top: 0 }, { input: two[1], left: 0, top: 675 }]).webp({ quality: 88, effort: 5 }).toFile(`${OUT}logos/cover-both.webp`);
 });
 await Promise.all(Array.from({ length: 5 }, async () => { while (jobs.length) await jobs.shift()(); }));
 // the same order as above, whatever finished first

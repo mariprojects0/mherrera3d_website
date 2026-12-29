@@ -10,7 +10,7 @@ import { Nav } from "./Nav";
 /** letters of the longest word: the big titles shrink until it fits */
 const longest = (s: string) => Math.max(...s.split(" ").map((w) => w.length));
 
-function Screen({ scene: { slug, name, line, cover }, view, on }: { scene: Scene; view: View; on: boolean }) {
+function Screen({ scene: { slug, name, line, cover, hero }, view, on }: { scene: Scene; view: View; on: boolean }) {
   const video = useRef<HTMLVideoElement>(null);
   const silent = "video" in view && !view.video.sound;
   // leaving a view stops its video; the silent ones start again when they come back
@@ -19,7 +19,7 @@ function Screen({ scene: { slug, name, line, cover }, view, on }: { scene: Scene
   if ("stills" in view) return <Island slug={slug} stills={view.stills} on={on} whole={!!cover} />;
   if ("story" in view) return (
     <article className="story">
-      <header>{cover ? <img src={cover} alt="" /> : <Whole slug={slug} />}<h2 style={{ "--word": longest(line) } as React.CSSProperties}>{line}</h2></header>
+      <header>{cover ?? hero ? <img src={cover ?? hero} alt="" className={hero || cover?.includes("/cover-") ? "all" : undefined} /> : <Whole slug={slug} />}<h2 style={{ "--word": longest(line) } as React.CSSProperties}>{line}</h2></header>
       <div>{view.story.more.map((p) => <p key={p}>{p}</p>)}</div>
       <dl>{view.story.facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
     </article>
