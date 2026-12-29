@@ -29,8 +29,9 @@ export function Island({ slug, stills, on }: { slug: string; stills: [string, st
 
   // the small pictures swell under the mouse, like the icons of a dock
   const swell = (x: number | null) => {
+    const left = dock.current!.getBoundingClientRect().left;
     for (const b of dock.current!.children as HTMLCollectionOf<HTMLElement>) {
-      const r = b.offsetLeft + b.offsetWidth / 2 + dock.current!.getBoundingClientRect().left;
+      const r = b.offsetLeft + b.offsetWidth / 2 + left;
       b.style.setProperty("--up", x === null ? "0" : Math.max(0, 1 - Math.abs(x - r) / 96).toFixed(3));
     }
   };

@@ -12,6 +12,7 @@ class Clip {
   bitmaps = new Map<number, ImageBitmap>();
   pending = new Set<number>();
   started = false;
+  private stop = new AbortController();
   constructor(public id: Key, public set: "d" | "m", private changed: () => void) {
     const n = sequences[id].frames;
     this.count = set === "m" ? Math.ceil(n / 2) : n;
@@ -29,11 +30,11 @@ class Clip {
     const rough = Math.ceil(this.count / 8);
     let got = 0;
     const next = async () => {
-      for (let i: number | undefined; (i = order.shift()) !== undefined; ) {
+      for (let i: number | undefined; !this.stop.signal.aborted && (i = order.shift()) !== undefined; ) {
         try {
-          const r = await fetch(`/seq/${this.id}/${this.set}/${String(i).padStart(3, "0")}.webp`);
+          const r = await fetch(`/seq/${this.id}/${this.set}/${String(i).padStart(3, "0")}.webp`, { signal: this.stop.signal });
           if (r.ok) this.blobs[i] = await r.blob();
-          this.changed();
+          if (!this.stop.signal.aborted) this.changed();
         } catch {}
         if (++got === rough) this.seen();
       }
@@ -58,9 +59,11 @@ class Clip {
     const blob = this.blobs[k];
     if (!blob || this.bitmaps.has(k) || this.pending.has(k)) return;
     this.pending.add(k);
-    createImageBitmap(blob).then((b) => { this.bitmaps.set(k, b); this.changed(); }, () => {}).finally(() => this.pending.delete(k));
+    createImageBitmap(blob).then((b) => { if (this.stop.signal.aborted) return b.close(); this.bitmaps.set(k, b); this.changed(); }, () => {}).finally(() => this.pending.delete(k));
   }
   rest() { for (const b of this.bitmaps.values()) b.close(); this.bitmaps.clear(); }
+  /** The visitor went to another page: stop downloading and free everything. */
+  end() { this.stop.abort(); this.rest(); this.blobs = []; }
 }
 
 export type Place = {
@@ -114,5 +117,5 @@ export class Player {
   }
   /** Free decoded frames when the world is far away. */
   rest() { for (const c of this.clips.values()) c.rest(); }
-  destroy() { cancelAnimationFrame(this.raf); this.rest(); }
+  destroy() { cancelAnimationFrame(this.raf); for (const c of this.clips.values()) c.end(); }
 }

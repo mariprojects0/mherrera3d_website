@@ -33,7 +33,7 @@ async function pic(name, src, { w, h, q = 80, crop, bg, fit = 'cover', pad = 0, 
 const all = (list) => Promise.all(list);
 const card = (id, src, bg = '#000', crop, more) => pic(id, src, { w: 1620, h: 1080, bg, crop, q: 80, ...more });
 
-/** The three hand-cut symbols of Más x Menos on a flat color: [x, y, width] of each one, plus its angle. */
+/** The three hand-cut symbols of Más x Menos on a flat color: [x, y, width] of each one. */
 async function tiles(name, w, h, bg, spots) {
   const files = ['+simbolo', 'Xsimbolo', '-simbolo'];
   const layers = await all(files.map(async (f, i) => ({ input: await sharp(`${MXM}/LOGO/${f}.png`).resize({ width: spots[i][2] }).toBuffer(), left: spots[i][0], top: spots[i][1] })));
@@ -118,9 +118,9 @@ if (want('ginos')) {
   await pic('ginos/sign', `${GINOS}/entrega-gino/logos/principal/logo-w.png`, { w: 1600, q: 90, crop: [0, 0, 1, 0.76] }); // only the lettering
   await pic('ginos/cup-blue', `${GINOS}/mockups/ice-cream1.png`, { w: 1024, q: 88 });
   await pic('ginos/cup-red', `${GINOS}/mockups/ice-cream2.png`, { w: 1024, q: 88 });
-  const list = { cover: ['mockups/helado gino.png', 2400], sign2: ['mockups/Logo_Mockup_1.png', 1600], wall: ["mockups/gino's wall.png", 1800], blue: ['mockups/gino label azul.png', 1600], bag1: ['bags/pngs/bag1.png', 1400], bag2: ['bags/pngs/bag2.png', 1400], bags: ['bags/pngs/bagset1.png', 2200], bags2: ['bags/pngs/bagset2.png', 2200], van: ['mockups/Delivery_Van_Mockup_1.png', 1600], stand: ['mockups/Outdoor_A-Stand_Mockup_3.png', 1600], shirts: ['Merch/shirt3.png', 1800], caps: ['Merch/cap1.png', 1800], poster: ['entrega-gino/illustraciones/ginos-post.png', 1400], paper: ['mockups/Paper_Bag_Mockup_4.png', 1600] };
+  const list = { cover: ['mockups/helado gino.png', 2400], sign2: ['mockups/Logo_Mockup_1.png', 1600], wall: ["mockups/gino's wall.png", 1800], bag1: ['bags/pngs/bag1.png', 1400], bag2: ['bags/pngs/bag2.png', 1400], bags: ['bags/pngs/bagset1.png', 2200], bags2: ['bags/pngs/bagset2.png', 2200], van: ['mockups/Delivery_Van_Mockup_1.png', 1600], stand: ['mockups/Outdoor_A-Stand_Mockup_3.png', 1600], shirts: ['Merch/shirt3.png', 1800], caps: ['Merch/cap1.png', 1800], poster: ['entrega-gino/illustraciones/ginos-post.png', 1400] };
   for (const [n, [f, w]] of Object.entries(list)) await pic(`ginos/${n}`, `${GINOS}/${f}`, { w, crop: n === 'cover' ? [0, 0.19, 0.78, 0.62] : undefined }); // the cover leaves room for the name
-  await all([1, 2, 3, 5].map((n) => pic(`ginos/friend-${n}`, `${GINOS}/entrega-gino/illustraciones/illustration${n}.png`, { w: 700, q: 88 })));
+  await all([1, 2, 3].map((n) => pic(`ginos/friend-${n}`, `${GINOS}/entrega-gino/illustraciones/illustration${n}.png`, { w: 700, q: 88 })));
 }
 if (want('masxmenos')) {
   await all(['+simbolo', 'Xsimbolo', '-simbolo'].map((f, i) => pic(`masxmenos/sign-${i + 1}`, `${MXM}/LOGO/${f}.png`, { w: 663, q: 90 })));

@@ -77,7 +77,7 @@ export default function Site() {
       <main>
         <section ref={hero} id="home" className="hero" style={{ height: `${(1.1 + WIPE) * 100}vh` }}>
           <h1 className="unseen">Mariana Herrera Tovar, 3D artist and motion designer</h1>
-          <div className="stage" data-ready={owl} aria-hidden="true"><Safe><Owl awake={awake} onReady={onOwl} /></Safe></div>
+          <div className="stage" data-ready={owl} aria-hidden="true"><Safe onFail={onOwl}><Owl awake={awake} onReady={onOwl} /></Safe></div>
         </section>
 
         <HaloWorld onReady={onFirst} />
@@ -92,7 +92,6 @@ export default function Site() {
             <div className="stage"><h2>All work</h2><Rows /></div>
           </div>
         </section>
-
 
         <About />
       </main>

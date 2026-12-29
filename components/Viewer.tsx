@@ -36,13 +36,16 @@ export function Viewer({ scene, next }: { scene: Scene; next: { slug: string; na
   const n = scene.views.length;
   const show = (i: number) => { const k = (i + n) % n; setNow(k); setSeen((s) => (s.includes(k) ? s : [...s, k])); history.replaceState(null, "", `#${scene.views[k].key}`); };
 
+  const move = useRef((_: number) => {});
+  move.current = (step) => show(now + step);
+
   useEffect(() => {
     const i = scene.views.findIndex((v) => "#" + v.key === location.hash);
     if (i > 0) show(i);
     const key = (e: KeyboardEvent) => {
       if ((e.target as HTMLElement).closest("video")) return;
       const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
-      if (step) { e.preventDefault(); setNow((k) => { const to = (k + step + n) % n; setSeen((s) => (s.includes(to) ? s : [...s, to])); return to; }); }
+      if (step) { e.preventDefault(); move.current(step); }
     };
     addEventListener("keydown", key);
     return () => removeEventListener("keydown", key);
