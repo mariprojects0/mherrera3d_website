@@ -116,9 +116,6 @@ if (want('stills')) {
   fs.writeFileSync(new URL('../lib/stills.json', import.meta.url), JSON.stringify(sizes, null, 1));
 }
 if (want('ginos')) {
-  await pic('ginos/sign', `${GINOS}/entrega-gino/logos/principal/logo-w.png`, { w: 1600, q: 90, crop: [0, 0, 1, 0.76] }); // only the lettering
-  await pic('ginos/cup-blue', `${GINOS}/mockups/ice-cream1.png`, { w: 1024, q: 88 });
-  await pic('ginos/cup-red', `${GINOS}/mockups/ice-cream2.png`, { w: 1024, q: 88 });
   const list = { cover: ['mockups/helado gino.png', 2400], sign2: ['mockups/Logo_Mockup_1.png', 1600], wall: ["mockups/gino's wall.png", 1800], bag1: ['bags/pngs/bag1.png', 1400], bag2: ['bags/pngs/bag2.png', 1400], bags: ['bags/pngs/bagset1.png', 2200], bags2: ['bags/pngs/bagset2.png', 2200], van: ['mockups/Delivery_Van_Mockup_1.png', 1600], stand: ['mockups/Outdoor_A-Stand_Mockup_3.png', 1600], shirts: ['Merch/shirt3.png', 1800], caps: ['Merch/cap1.png', 1800], poster: ['entrega-gino/illustraciones/ginos-post.png', 1400] };
   for (const [n, [f, w]] of Object.entries(list)) await pic(`ginos/${n}`, `${GINOS}/${f}`, { w, crop: n === 'cover' ? [0, 0.19, 0.78, 0.62] : undefined }); // the cover leaves room for the name
   await all([1, 2, 3].map((n) => pic(`ginos/friend-${n}`, `${GINOS}/entrega-gino/illustraciones/illustration${n}.png`, { w: 700, q: 88 })));

@@ -1,4 +1,4 @@
-// Plays WebP sequences on a canvas from the scroll position.
+// Plays WebP sequences on a canvas. Whoever uses it says which moment to paint.
 // Files load coarse first (every 8th frame), so there is always something to show,
 // and only the frames near the current one are kept decoded, so phones do not run out of memory.
 import sequences from "./sequences.json";
@@ -6,45 +6,61 @@ import sequences from "./sequences.json";
 export type Key = keyof typeof sequences;
 const NEAR = 10;
 
+// Every file waits in one line: first the ones of the project on the screen, then half of the frames of the others, in the order of the page, and the rest at the end.
+// The line stays closed until the logo of the entrance is there, so nothing slows it down.
+type Job = { clip: Clip; i: number; turn: number };
+const line: Job[] = [];
+let busy = 0, open = false;
+export const openLine = () => { open = true; pump(); };
+const pump = () => {
+  const turn = (j: Job) => j.turn - (j.clip.front ? 1e6 : 0);
+  while (open && busy < 8 && line.length) {
+    const [{ clip, i }] = line.splice(line.reduce((m, j, k) => (turn(j) < turn(line[m]) ? k : m), 0), 1);
+    busy++;
+    clip.fetch(i).finally(() => { busy--; pump(); });
+  }
+};
+
 class Clip {
   count: number;
   blobs: (Blob | undefined)[] = [];
   bitmaps = new Map<number, ImageBitmap>();
   pending = new Set<number>();
-  started = false;
+  front = false;
+  near = NEAR;
+  private got = 0;
   private stop = new AbortController();
-  constructor(public id: Key, public set: "d" | "m", private changed: () => void) {
-    const n = sequences[id].frames;
-    this.count = set === "m" ? Math.ceil(n / 2) : n;
-  }
   private seen: () => void = () => {};
-  private first = new Promise<void>((done) => { this.seen = done; });
-  /** Starts loading. Resolves as soon as the clip can be played roughly. */
-  load() {
-    if (!this.started) { this.started = true; this.fetchAll().then(this.seen, this.seen); }
-    return this.first;
+  private half: () => void = () => {};
+  /** something to show */
+  first = new Promise<void>((done) => { this.seen = done; });
+  /** enough frames to play well */
+  ready = new Promise<void>((done) => { this.half = done; });
+  constructor(public id: Key, public set: "d" | "m", private changed: () => void) {
+    this.count = sequences[id][set];
   }
-  private async fetchAll() {
-    const order: number[] = [];
-    for (const step of [8, 4, 2, 1]) for (let i = 0; i < this.count; i += step) if (!order.includes(i)) order.push(i);
-    const rough = Math.ceil(this.count / 8);
-    let got = 0;
-    const next = async () => {
-      for (let i: number | undefined; !this.stop.signal.aborted && (i = order.shift()) !== undefined; ) {
-        try {
-          const r = await fetch(`/seq/${this.id}/${this.set}/${String(i).padStart(3, "0")}.webp`, { signal: this.stop.signal });
-          if (r.ok) this.blobs[i] = await r.blob();
-          if (!this.stop.signal.aborted) this.changed();
-        } catch {}
-        if (++got === rough) this.seen();
-      }
-    };
-    await Promise.all(Array.from({ length: 6 }, next));
+  /** `place` is the place of its project on the page, `k` its own place among the clips of the project. */
+  load(place: number, k: number) {
+    const asked = new Set<number>();
+    [8, 4, 2, 1].forEach((step, level) => {
+      for (let i = 0; i < this.count; i += step) if (!asked.has(i)) { asked.add(i); line.push({ clip: this, i, turn: (step === 1 ? 1e5 : 0) + place * 1e3 + level * 100 + k }); }
+    });
+    pump();
+  }
+  async fetch(i: number) {
+    try {
+      const r = await fetch(`/seq/${this.id}/${this.set}/${String(i).padStart(3, "0")}.webp`, { signal: this.stop.signal });
+      if (r.ok) this.blobs[i] = await r.blob();
+      if (!this.stop.signal.aborted) this.changed();
+    } catch {}
+    this.got++;
+    if (this.got === Math.ceil(this.count / 8)) this.seen();
+    if (this.got === Math.ceil(this.count / 2)) this.half();
   }
   /** Best decoded frame for position i, while the exact one is being decoded. */
   at(i: number) {
-    for (let d = 0; d <= NEAR; d++) for (const k of d ? [i + d, i - d] : [i]) this.decode(k);
-    for (const [k, b] of this.bitmaps) if (Math.abs(k - i) > NEAR * 2) { b.close(); this.bitmaps.delete(k); }
+    for (let d = 0; d <= this.near; d++) for (const k of d ? [i + d, i - d] : [i]) this.decode(k);
+    if (this.near || this.bitmaps.has(i)) for (const [k, b] of this.bitmaps) if (Math.abs(k - i) > this.near * 2) { b.close(); this.bitmaps.delete(k); }
     let best = -1;
     for (const k of this.bitmaps.keys()) if (best < 0 || Math.abs(k - i) < Math.abs(best - i)) best = k;
     if (best < 0) this.decodeNearest(i);
@@ -63,7 +79,7 @@ class Clip {
   }
   rest() { for (const b of this.bitmaps.values()) b.close(); this.bitmaps.clear(); }
   /** The visitor went to another page: stop downloading and free everything. */
-  end() { this.stop.abort(); this.rest(); this.blobs = []; }
+  end() { this.stop.abort(); for (let k = line.length; k--; ) if (line[k].clip === this) line.splice(k, 1); this.rest(); this.blobs = []; }
 }
 
 export type Place = {
@@ -86,6 +102,10 @@ export class Player {
   private clips = new Map<Key, Clip>();
   private ctx: CanvasRenderingContext2D;
   private raf = 0;
+  private last?: Clip;
+  private asked = false;
+  private static made = 0;
+  private place = Player.made++;
   private paint: () => void = () => {};
   constructor(private canvas: HTMLCanvasElement, ids: Key[]) {
     this.ctx = canvas.getContext("2d")!;
@@ -93,12 +113,21 @@ export class Player {
     for (const id of ids) this.clips.set(id, new Clip(id, set, () => this.redraw()));
     this.resize();
   }
-  /** Loads every clip, the first ones first. Resolves when the first one can be shown. */
+  /** Loads every clip. Resolves when the first one can be shown. */
   load() {
-    const all = [...this.clips.values()], first = all[0].load();
-    first.then(async () => { for (const c of all.slice(1)) await c.load(); });
-    return first;
+    const all = [...this.clips.values()];
+    if (!this.asked) { this.asked = true; all.forEach((c, k) => c.load(this.place, k)); }
+    return all[0].first;
   }
+  /** Its project is on the screen: its files go first. Resolves when there is enough to play well. */
+  ready() {
+    this.load();
+    for (const c of this.clips.values()) c.front = true;
+    openLine();
+    return Promise.all([...this.clips.values()].map((c) => c.ready));
+  }
+  /** The story is over: its last frame is all that stays in memory. */
+  over() { for (const c of this.clips.values()) { c.front = false; c.near = 0; if (c !== this.last) c.rest(); } this.redraw(); }
   resize() {
     const r = this.canvas.getBoundingClientRect(), dpr = Math.min(devicePixelRatio, 2);
     this.w = r.width; this.h = r.height;
@@ -109,9 +138,11 @@ export class Player {
   }
   onPaint(fn: () => void) { this.paint = fn; this.redraw(); }
   redraw() { if (!this.raf) this.raf = requestAnimationFrame(() => { this.raf = 0; this.ctx.clearRect(0, 0, this.w, this.h); this.paint(); }); }
+  /** Gets the first frames of the next clip ready, so the change from one to the other has no gap. */
+  warm(id: Key) { this.clips.get(id)!.at(0); }
   draw(id: Key, t: number, p: Place) {
     if (p.alpha === 0) return;
-    const c = this.clips.get(id)!;
+    const c = (this.last = this.clips.get(id)!);
     const b = c.at(Math.round(Math.min(1, Math.max(0, t)) * (c.count - 1)));
     if (!b) return;
     const [x, y, w, h] = p.box, s = p.scale;

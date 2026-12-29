@@ -4,8 +4,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
+import { openLine } from "@/lib/player";
 import { change, WIPE } from "@/lib/wipe";
-import { CoffeeWorld, GinosWorld, HaloWorld, InstaxWorld, JblWorld } from "./worlds";
+import { CoffeeWorld, HaloWorld, InstaxWorld, JblWorld } from "./worlds";
 import { About } from "./About";
 import { Nav } from "./Nav";
 import { Rows } from "./Rows";
@@ -23,6 +24,7 @@ export default function Site() {
   // the entrance is only the logo; the menu comes when the rest is ready
   const [owl, setOwl] = useState(false), [first, setFirst] = useState(false), [loaded, setLoaded] = useState(false);
   const onOwl = useCallback(() => setOwl(true), []), onFirst = useCallback(() => setFirst(true), []);
+  useEffect(() => { const t = setTimeout(openLine, owl ? 0 : 6000); return () => clearTimeout(t); }, [owl]);
   useEffect(() => { const t = setTimeout(() => setLoaded(true), owl && first ? 1600 : 9000); return () => clearTimeout(t); }, [owl, first]);
 
   useEffect(() => {
@@ -82,7 +84,6 @@ export default function Site() {
 
         <HaloWorld onReady={onFirst} />
         <JblWorld />
-        <GinosWorld />
         <CoffeeWorld />
         <InstaxWorld />
 

@@ -1,17 +1,20 @@
 "use client";
-// One project as a full screen: black wings pull it up, its render plays with the scroll,
-// its name stands behind it, and only at the end come a short line and the way in.
+// One project as a full screen: black wings pull it up with the scroll, and then its story plays by itself, once.
+// Its name comes behind the product, and halfway come a short line and the way in. Nothing stops the visitor from going on.
 import { useEffect, useRef, type ReactNode } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { Player, type Key, type Spot } from "@/lib/player";
+import { Player, type Key } from "@/lib/player";
 import { change, WIPE } from "@/lib/wipe";
 
 gsap.registerPlugin(ScrollTrigger);
 
 /** `size`: width and height of the product at the end of its clip, in scene px. `over`: how much of the name it covers. `wide`: the most it may take of the screen's width.
- *  `below`: the name goes under the product instead of over it. `place`: for products that are not drawn on the canvas; on computers it gets null. */
-type Share = { size: [number, number]; over: number; wide: number; below?: boolean; place?: (spot: Spot | null, stage: HTMLElement) => void };
+ *  `below`: the name goes under the product instead of over it. */
+type Share = { size: [number, number]; over: number; wide: number; below?: boolean };
+const HOLD = 0.5; //  screens of scroll the project stays, between its wings and the next ones
+const ARRIVED = 0.62; //  how far the wings are when the story starts
+const PATIENCE = 2.5; //  the most it waits for its files, in seconds
 const MENU = 74, GAP = 14; // px kept free for the menu, and between the product and the text
 
 export type WorldProps = {
@@ -21,73 +24,79 @@ export type WorldProps = {
   say: string;
   /** color of the header over this world */
   ink: string;
-  /** scroll length of the story, in screens */
-  length: number;
-  clips?: Key[];
-  /** draw the render for story position p (0 to 1) */
-  paint?: (player: Player, p: number) => void;
-  /** move the name and anything else: a timeline that lasts exactly 1 */
+  /** how long the story lasts, in seconds. Every other time here is a second of it */
+  seconds: number;
+  clips: Key[];
+  /** draw the render for the second s of the story */
+  paint: (player: Player, s: number) => void;
+  /** move the name and anything else */
   words: (tl: gsap.core.Timeline, q: (s: string) => Element[]) => void;
-  /** where in the story the short line and the button appear */
-  end: number;
+  /** when the short line and the button appear */
+  way: number;
   /** phones: how the name and the product share the space between the menu and the text */
   share: Share;
   /** called when there is something to show */
   onReady?: () => void;
-  children?: ReactNode;
+  children: ReactNode;
 };
 
-export function World({ id, name, say, ink, length, clips = [], paint, words, end, share, onReady, children }: WorldProps) {
+export function World({ id, name, say, ink, seconds, clips, paint, words, way, share, onReady, children }: WorldProps) {
   const root = useRef<HTMLElement>(null), pin = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
     const el = root.current!, box = pin.current!;
-    const player = canvas.current ? new Player(canvas.current, clips) : null;
-    const at = { p: 0 };
-    player?.onPaint(() => paint!(player, at.p));
+    const player = new Player(canvas.current!, clips);
+    const at = { s: 0 };
+    let told = false, gone = false;
+    player.onPaint(() => paint(player, at.s));
 
     const ctx = gsap.context((self) => {
-      const wipe = (p: number) => { el.dataset.in = String(change(p, box, box.clientWidth, box.clientHeight)); };
-      wipe(0);
-      ScrollTrigger.create({ trigger: el, start: "top top", end: () => "+=" + innerHeight * WIPE, onUpdate: (s) => wipe(s.progress), onRefresh: (s) => wipe(s.progress) });
-
-      const tl = gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: { trigger: el, start: () => `top+=${innerHeight * (WIPE - 0.3)} top`, end: () => `bottom-=${innerHeight * WIPE} bottom`, scrub: true } });
-      tl.to(at, { p: 1, duration: 1, onUpdate: () => player?.redraw() }, 0);
+      const tl = gsap.timeline({ paused: true, defaults: { ease: "none" }, onComplete: () => player.over() });
+      tl.to(at, { s: seconds, duration: seconds, onUpdate: () => player.redraw() }, 0);
       const q = self!.selector as (s: string) => Element[];
       words(tl, q);
-      tl.set(q(".tag"), { autoAlpha: 1 }, end).fromTo(q(".tag > *"), { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.06, stagger: 0.015, ease: "power2.out" }, end);
+      tl.set(q(".tag"), { autoAlpha: 1 }, way).fromTo(q(".tag > *"), { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, stagger: 0.12, ease: "power3.out" }, way);
+
+      // whoever comes back finds it finished, and so does whoever lands further down the page
+      const tell = () => {
+        told = true;
+        if (el.getBoundingClientRect().bottom <= innerHeight + 2) { tl.progress(1); return; }
+        Promise.race([player.ready(), new Promise((r) => setTimeout(r, PATIENCE * 1000))]).then(() => { if (!gone) tl.play(); });
+      };
+      const wipe = (p: number) => { el.dataset.in = String(change(p, box, box.clientWidth, box.clientHeight)); if (p > ARRIVED && !told) tell(); };
+      wipe(0);
+      ScrollTrigger.create({ trigger: el, start: "top top", end: () => "+=" + innerHeight * WIPE, onUpdate: (s) => wipe(s.progress), onRefresh: (s) => wipe(s.progress) });
     }, el);
 
     // load before the visitor gets here, and let go of memory when they are far
-    const near = new IntersectionObserver(([e]) => { if (e.isIntersecting) player?.load().then(onReady); else player?.rest(); }, { rootMargin: "250% 0px" });
+    const near = new IntersectionObserver(([e]) => { if (e.isIntersecting) player.load().then(onReady); else player.rest(); }, { rootMargin: "250% 0px" });
     near.observe(el);
-    const ro = new ResizeObserver(() => player?.resize());
-    if (canvas.current) ro.observe(canvas.current);
+    const ro = new ResizeObserver(() => player.resize());
+    ro.observe(canvas.current!);
 
     // on upright screens the name and the product end up between the menu and the text, whatever the size of the phone
-    const stage = box.querySelector<HTMLElement>(".stage")!, tag = box.querySelector<HTMLElement>(".tag")!, word = box.querySelector<HTMLElement>(".fit span, .sign")!;
+    const stage = box.querySelector<HTMLElement>(".stage")!, tag = box.querySelector<HTMLElement>(".tag")!, word = box.querySelector<HTMLElement>(".fit span")!;
     const settle = () => {
-      const w = stage.clientWidth, name = word.offsetHeight, room = tag.offsetTop - GAP - MENU, { size, over, wide, below, place } = share;
-      if (w >= stage.clientHeight || !name) { stage.style.removeProperty("--name"); if (player) player.spot = null; place?.(null, stage); return; }
+      const w = stage.clientWidth, name = word.offsetHeight, room = tag.offsetTop - GAP - MENU, { size, over, wide, below } = share;
+      if (w >= stage.clientHeight || !name) { stage.style.removeProperty("--name"); player.spot = null; player.redraw(); return; }
       const free = name * (1 - over), s = Math.min((wide * w) / size[0], (room - free) / size[1]), top = MENU + (room - free - size[1] * s) * 0.45;
       stage.style.setProperty("--name", `${below ? top + size[1] * s - name * over : top}px`);
-      const spot = { s, y: below ? top : top + free };
-      place?.(spot, stage);
-      if (player) { player.spot = spot; player.redraw(); }
+      player.spot = { s, y: below ? top : top + free };
+      player.redraw();
     };
     const fits = new ResizeObserver(settle);
     [stage, tag, word].forEach((e) => fits.observe(e));
-    return () => { ctx.revert(); near.disconnect(); ro.disconnect(); fits.disconnect(); player?.destroy(); };
+    return () => { gone = true; ctx.revert(); near.disconnect(); ro.disconnect(); fits.disconnect(); player.destroy(); };
   }, []);
 
   return (
-    <section ref={root} id={id} aria-label={name} data-ink={ink} className={`world w-${id}`} style={{ height: `${(length + 1 + WIPE * 2) * 100}vh`, marginTop: `${-(1 + WIPE) * 100}vh` }}>
+    <section ref={root} id={id} aria-label={name} data-ink={ink} className={`world w-${id}`} style={{ height: `${(HOLD + 1 + WIPE * 2) * 100}vh`, marginTop: `${-(1 + WIPE) * 100}vh` }}>
       <div ref={pin} className="pin">
         <div className="ink" />
         <div className="stage">
           <div className="tint" />
           {children}
-          {paint && <canvas ref={canvas} aria-hidden="true" />}
+          <canvas ref={canvas} aria-hidden="true" />
           <div className="tag">
             <div><h2>{name}</h2><p>{say}</p></div>
             <a className="go" href={`/work/${id}/`}>See the project</a>

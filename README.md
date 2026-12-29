@@ -15,7 +15,8 @@ python3 scripts/serve.py   # shows "out" at http://localhost:4190
 | --- | --- |
 | The list of works in the two moving rows and in Motion, 3D Art and Branding | `lib/works.ts` |
 | The texts and images of a project page | `lib/projects.ts` |
-| The five projects of the home page | `components/worlds.tsx` |
+| The four projects of the home page: what each one does, second by second | `components/worlds.tsx` |
+| When their stories start, and how much scroll each project takes | `components/World.tsx` |
 | How each of them shares the screen with its text on phones | `share`, in `components/worlds.tsx` |
 | The 3D logo of the entrance and how it flaps | `components/Owl.tsx` |
 | The black wings that bring in the next project, and how thin they are | `lib/wipe.ts` |
@@ -32,7 +33,7 @@ python3 scripts/serve.py   # shows "out" at http://localhost:4190
 
 ## How the renders move
 
-`pnpm sequences` turns transparent PNG renders into light WebP sequences in `public/seq`, one set for computers and one for phones. `lib/player.ts` draws them on a canvas from the scroll position.
+`pnpm sequences` turns transparent PNG renders into light WebP sequences in `public/seq`, one set for computers and one for phones. `lib/player.ts` loads them, the project on the screen first, and draws them on a canvas. The scroll only brings a project in: then its story plays by itself, once.
 `pnpm thumbs` makes the cards of the rows, the stills of the island (at the size of the render) and the images of the project pages. `pnpm pages` makes the pictures of the fourteen projects that came from the previous site, from the 60 fps renders and from `source-images/pages`. The three scripts only read the originals.
 
 `blender/breakdown.py` renders every part of a product on its own, in its place, and writes how far it travels. `pnpm thumbs breakdown` trims those layers and writes their outline to `lib/breakdown.json`, and the page moves them. `blender/plans.py` says how each product comes apart, and `blender/coffee.py` renders the tins without background. None of them saves the original .blend.

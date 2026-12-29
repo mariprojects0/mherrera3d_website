@@ -64,7 +64,7 @@ html:has(.sheet[open]) { overflow: hidden; }
 .pin .stage { position: absolute; inset: 0; overflow: hidden; isolation: isolate; pointer-events: auto; will-change: clip-path; }
 .ink { position: absolute; inset: 0; background: #000; }
 .pin canvas { position: absolute; z-index: 2; inset: 0; width: 100%; height: 100%; }
-.pin canvas, .pull { transform: translate3d(0, var(--pull, 0px), 0); }
+.pin canvas { transform: translate3d(0, var(--pull, 0px), 0); }
 
 .tint { position: absolute; inset: 0; z-index: 0; }
 .fit { position: absolute; z-index: 1; inset: 0; display: flex; justify-content: center; align-items: center; line-height: .8; white-space: nowrap; opacity: 0; }
@@ -88,15 +88,6 @@ html:has(.sheet[open]) { overflow: hidden; }
 .w-jbl .fit { font-family: var(--anton), sans-serif; opacity: 1; line-height: 1; }
 .w-jbl .fit span { opacity: 0; }
 .w-jbl h2 { font-family: var(--anton), sans-serif; font-weight: 400; letter-spacing: .01em; }
-
-.w-ginos { --btn: #fff6e6; --on: #a5121d; color: #fff6e6; }
-.w-ginos .tint { background: #6fe3ff; }
-.w-ginos h2 { font-family: var(--nunito), sans-serif; font-weight: 900; letter-spacing: -.02em; }
-.sign { position: absolute; z-index: 1; inset: 0 0 26%; margin: auto; width: min(82vw, 135vh); height: auto; opacity: 0; }
-.cups { position: absolute; z-index: 2; inset: 0; margin: auto; width: min(92vh, 118vw); height: min(92vh, 118vw); will-change: transform; }
-.spot { position: absolute; z-index: 2; inset: 0; --k: 0; --to: 1; --dy: 0px; transform: translate3d(0, calc(var(--k) * var(--dy)), 0) scale(calc(1 + var(--k) * (var(--to) - 1))); }
-.pull, .cup { position: absolute; inset: 0; width: 100%; height: 100%; }
-.cup.red { visibility: hidden; }
 
 .w-coffee { --btn: #f6e7d3; --on: #2a170d; color: #f6e7d3; }
 .w-coffee .tint { background: #38200f; }
@@ -335,7 +326,6 @@ html:has(.sheet[open]) { overflow: hidden; }
 @media (orientation: portrait) {
   .tag { flex-direction: column; align-items: flex-start; gap: 16px; }
   .world .fit { inset: var(--name, 12%) 0 auto; } /* --name comes from World.tsx */
-  .sign { inset: var(--name, 12%) 0 auto; width: 92vw; }
   .cover .title { top: clamp(20px, 5vw, 44px); bottom: auto; }
   .cover h1 { max-width: 6em; }
   .signs { inset: 22% 0 0; flex-wrap: wrap; align-content: center; }
