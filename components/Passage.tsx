@@ -32,6 +32,7 @@ export function Passage() {
       e.preventDefault();
       if (trip.current) return;
       const to = a.pathname + a.hash;
+      document.documentElement.dataset.to = to;
       if (matchMedia("(prefers-reduced-motion: reduce)").matches) { router.push(to); return; }
       const menu = !!a.closest("dialog"), mine = (trip.current = { menu }), s = { k: 0 };
       router.prefetch(to);
@@ -52,6 +53,7 @@ export function Passage() {
   useEffect(() => {
     const was = trip.current, s = { k: 0 }, done = () => show(false);
     trip.current = null;
+    delete document.documentElement.dataset.to;
     run.current?.kill();
     if (!was) { done(); return; }
     run.current = was.menu

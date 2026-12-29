@@ -183,6 +183,14 @@ html:has(.sheet[open]) { overflow: hidden; }
 .alone .about { flex: 1; align-content: space-between; row-gap: 4vh; padding-top: clamp(30px, 7vh, 100px); }
 .alone .about footer { padding-top: 0; }
 
+/* ---------- if a page breaks ---------- */
+.broken { min-height: 100dvh; display: grid; align-content: center; justify-items: start; gap: 22px; padding: 40px max(var(--pad), 50vw - 300px); font-family: system-ui, sans-serif; }
+.broken svg { width: 54px; }
+.broken h1 { font: 700 clamp(30px, 5vw, 54px)/1.05 system-ui, sans-serif; letter-spacing: -.03em; }
+.broken p { display: flex; gap: 12px; }
+.broken :is(button, a) { padding: 10px 20px; border: 1.5px solid; border-radius: 99px; font-weight: 600; text-decoration: none; }
+.broken small { color: var(--dim); overflow-wrap: anywhere; }
+
 /* ---------- 3D projects: one screen, nothing to scroll ---------- */
 .viewer { --bg: var(--night); --fg: var(--paper); --card: #1f1814; --face: var(--display); --heavy: 800;
   position: fixed; inset: 0; height: 100dvh; overflow: hidden; display: grid; grid-template: auto minmax(0, 1fr) / minmax(340px, 37%) minmax(0, 1fr); background: var(--bg); color: var(--fg); }

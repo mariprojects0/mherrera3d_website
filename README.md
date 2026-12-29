@@ -45,4 +45,4 @@ They play from `public/media` and are left out of git because of their size. The
 
 ## Online
 
-The site runs on Cloudflare: `wrangler.jsonc` says how, and `worker/index.ts` sends the videos from the bucket. Cloudflare builds it with `pnpm build` and publishes it with `npx wrangler deploy`. To try it here without publishing anything, run `pnpm build` and `npx wrangler dev`; the bucket of that test is empty, and `npx wrangler r2 object put mherrera3d-videos/halo-film.mp4 --file=public/media/halo-film.mp4 --local` puts a video in it.
+The site runs on Cloudflare: `wrangler.jsonc` says how, and `worker/index.ts` sends the videos from the bucket and answers for the files that do not exist. If a file of the code does not arrive, for example in the seconds when a new version goes up, `lib/retry.ts` asks for it again and reloads the page. Cloudflare builds it with `pnpm build` and publishes it with `npx wrangler deploy`. To try it here without publishing anything, run `pnpm build` and `npx wrangler dev`; the bucket of that test is empty, and `npx wrangler r2 object put mherrera3d-videos/halo-film.mp4 --file=public/media/halo-film.mp4 --local` puts a video in it.

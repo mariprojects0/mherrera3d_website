@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { Anton, Cormorant, Fraunces, IBM_Plex_Mono, Instrument_Sans, Nunito, Syne } from "next/font/google";
 import { Passage } from "@/components/Passage";
+import { retry } from "@/lib/retry";
 import "./globals.css";
 
 // The site speaks in Syne and Instrument Sans. Each project brings the type of its own film.
@@ -23,6 +24,7 @@ export const viewport: Viewport = { width: "device-width", initialScale: 1, view
 export default function Layout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" className={`${syne.variable} ${sans.variable} ${nunito.variable} ${cormorant.variable} ${anton.variable} ${fraunces.variable} ${mono.variable}`}>
+      <head><script dangerouslySetInnerHTML={{ __html: `(${retry})()` }} /></head>
       <body>
         {children}<Passage />
         {/* Cloudflare Web Analytics: counts the visits. The token is public */}

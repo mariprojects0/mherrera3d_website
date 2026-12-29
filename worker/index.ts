@@ -1,4 +1,5 @@
-// Runs on Cloudflare. It serves the videos of the private R2 bucket at /media/<file>; every other address is a file of "out".
+// Runs on Cloudflare. It serves the videos of the private R2 bucket at /media/<file>. Every other address is a file of "out",
+// which Cloudflare sends by itself, so only the ones that do not exist arrive here.
 // Safari and iPhones only play a video when the server can send parts of it, so ranges are answered here.
 
 type Found = { key: string; size: number; httpEtag: string; uploaded: Date; range?: { offset?: number; length?: number; suffix?: number }; writeHttpMetadata(h: Headers): void; body?: ReadableStream };
@@ -73,6 +74,12 @@ async function media(request: Request, env: Env): Promise<Response> {
   return new Response(file.body, { status: 206, headers: h });
 }
 
+/** Nobody may keep this answer: a file that is missing for a second, while a new version goes up, would stay missing in that browser. */
+async function missing(request: Request, env: Env): Promise<Response> {
+  const page = await env.ASSETS.fetch(new Request(new URL("/404/", request.url)));
+  return new Response(page.body, { status: 404, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
+}
+
 export default {
-  fetch: (request: Request, env: Env) => (new URL(request.url).pathname.startsWith("/media/") ? media(request, env) : env.ASSETS.fetch(request)),
+  fetch: (request: Request, env: Env) => (new URL(request.url).pathname.startsWith("/media/") ? media(request, env) : missing(request, env)),
 };
