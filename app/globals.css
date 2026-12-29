@@ -184,7 +184,8 @@ html:has(.sheet[open]) { overflow: hidden; }
 .alone .about footer { padding-top: 0; }
 
 /* ---------- if a page breaks ---------- */
-.broken { min-height: 100dvh; display: grid; align-content: center; justify-items: start; gap: 22px; padding: 40px max(var(--pad), 50vw - 300px); font-family: system-ui, sans-serif; }
+.broken { min-height: 100dvh; display: grid; align-content: center; justify-items: start; gap: 22px; padding: 40px max(var(--pad), 50vw - 300px); font-family: system-ui, sans-serif; animation: late .3s 2s both; } /* it waits, because the page usually repairs itself first */
+@keyframes late { from { opacity: 0; } }
 .broken svg { width: 54px; }
 .broken h1 { font: 700 clamp(30px, 5vw, 54px)/1.05 system-ui, sans-serif; letter-spacing: -.03em; }
 .broken p { display: flex; gap: 12px; }

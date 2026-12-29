@@ -1,18 +1,14 @@
-/** Runs inside every page, before anything else. When a file of the site does not arrive, or the browser kept a bad copy of it, this asks for it again and reloads the page, at most once every 15 seconds. */
+/** Runs inside every page, before anything else. When a file of the site does not arrive, because a new version just went up or the browser kept a bad copy, this asks for it again and reloads the page. It waits a little more each time, and stops after four. */
 export function retry() {
-  const bad = new Set<string>(), wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+  const bad = new Set<string>(), waits = [100, 800, 2000, 4000];
   const run = async () => {
     try {
-      if (Date.now() - Number(sessionStorage.getItem("retry")) < 15000) return;
-      let there = false;
-      for (const ms of [200, 1200, 3000]) {
-        await wait(ms);
-        const files = await Promise.all([...bad].map((url) => fetch(url, { cache: "reload" }).catch(() => null)));
-        there = files.some(Boolean); // without internet there is nothing to reload
-        if (files.every((f) => f?.ok)) break;
-      }
-      if (!there) return;
-      sessionStorage.setItem("retry", String(Date.now()));
+      const [before, when] = (sessionStorage.getItem("retry") ?? "0 0").split(" ").map(Number), turn = Date.now() - when < 60000 ? before : 0;
+      if (turn >= waits.length) return;
+      await new Promise((r) => setTimeout(r, waits[turn]));
+      const files = await Promise.all([...bad].map((url) => fetch(url, { cache: "reload" }).catch(() => null)));
+      if (!files.some(Boolean)) return; // without internet there is nothing to reload
+      sessionStorage.setItem("retry", `${turn + 1} ${Date.now()}`);
       const { to } = document.documentElement.dataset; // Passage writes here the page the visitor was going to
       if (to) location.href = to; else location.reload();
     } catch {}
