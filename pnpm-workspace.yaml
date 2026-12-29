@@ -1,0 +1,4 @@
+# wrangler needs these two to finish their own installation
+allowBuilds:
+  esbuild: true
+  workerd: true

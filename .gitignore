@@ -6,3 +6,5 @@ next-env.d.ts
 *.tsbuildinfo
 public/media
 source-images
+.wrangler
+.dev.vars

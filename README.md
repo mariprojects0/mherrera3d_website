@@ -32,10 +32,14 @@ python3 scripts/serve.py   # shows "out" at http://localhost:4190
 ## How the renders move
 
 `pnpm sequences` turns transparent PNG renders into light WebP sequences in `public/seq`, one set for computers and one for phones. `lib/player.ts` draws them on a canvas from the scroll position.
-`pnpm thumbs` makes the cards of the rows, the stills of the island (at the size of the render) and the images of the project pages. `pnpm pages` makes the pictures of the fifteen projects that came from the previous site, from the 60 fps renders and from `source-images/pages`. The three scripts only read the originals.
+`pnpm thumbs` makes the cards of the rows, the stills of the island (at the size of the render) and the images of the project pages. `pnpm pages` makes the pictures of the fourteen projects that came from the previous site, from the 60 fps renders and from `source-images/pages`. The three scripts only read the originals.
 
 `blender/breakdown.py` renders every part of a product on its own, in its place, and writes how far it travels. `pnpm thumbs breakdown` trims those layers and writes their outline to `lib/breakdown.json`, and the page moves them. `blender/plans.py` says how each product comes apart, and `blender/coffee.py` renders the tins without background. None of them saves the original .blend.
 
 ## Videos
 
-They play from `public/media` and are left out of git because of their size. The large pictures that `pnpm thumbs` starts from (`source-images`) stay out too. Online they will live in Cloudflare R2: upload the files of `public/media` and change the address in `lib/media.ts`.
+They play from `public/media` and are left out of git because of their size. The large pictures that `pnpm thumbs` starts from (`source-images`) stay out too. Online they live in the private Cloudflare R2 bucket `mherrera3d-videos`, with the same names, and the site finds them at the same address, `/media`.
+
+## Online
+
+The site runs on Cloudflare: `wrangler.jsonc` says how, and `worker/index.ts` sends the videos from the bucket. Cloudflare builds it with `pnpm build` and publishes it with `npx wrangler deploy`. To try it here without publishing anything, run `pnpm build` and `npx wrangler dev`; the bucket of that test is empty, and `npx wrangler r2 object put mherrera3d-videos/halo-film.mp4 --file=public/media/halo-film.mp4 --local` puts a video in it.
