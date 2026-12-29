@@ -16,6 +16,7 @@ python3 scripts/serve.py   # shows "out" at http://localhost:4190
 | The list of works in the two moving rows and in Motion, 3D Art and Branding | `lib/works.ts` |
 | The texts and images of a project page | `lib/projects.ts` |
 | The five projects of the home page | `components/worlds.tsx` |
+| How each of them shares the screen with its text on phones | `share`, in `components/worlds.tsx` |
 | The 3D logo of the entrance and how it flaps | `components/Owl.tsx` |
 | The black wings that bring in the next project | `lib/wipe.ts` |
 | The 3D project pages (buttons on the left, image on the right) | `components/Viewer.tsx` |
@@ -23,7 +24,7 @@ python3 scripts/serve.py   # shows "out" at http://localhost:4190
 | The product taken apart | `components/Breakdown.tsx` |
 | The branding pages | `components/BrandPage.tsx` |
 | The pages of the menu | `app/work/page.tsx`, `components/Shelf.tsx` (Motion, 3D Art, Branding), `components/About.tsx` |
-| The menu itself | `components/Nav.tsx` |
+| The menu itself, and the one that fills the screen on phones | `components/Nav.tsx` |
 | The black wings between pages | `components/Passage.tsx` |
 | Entrance and header of the home page | `components/Site.tsx` |
 | Colors, type and layout | `app/globals.css` |

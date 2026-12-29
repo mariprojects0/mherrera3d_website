@@ -77,8 +77,12 @@ export type Place = {
   alpha?: number;
 };
 
+/** Where the product rests on an upright screen: its scale, and the y of its top. */
+export type Spot = { s: number; y: number };
+
 export class Player {
   w = 0; h = 0;
+  spot: Spot | null = null;
   private clips = new Map<Key, Clip>();
   private ctx: CanvasRenderingContext2D;
   private raf = 0;
@@ -114,6 +118,14 @@ export class Player {
     this.ctx.globalAlpha = p.alpha ?? 1;
     this.ctx.drawImage(b, p.to[0] + (x - p.from[0]) * s, p.to[1] + (y - p.from[1]) * s, w * s, h * s);
     this.ctx.globalAlpha = 1;
+  }
+  /** The picture fades out under the menu, so the menu can be read. */
+  clearTop(px: number) {
+    const g = this.ctx.createLinearGradient(0, 0, 0, px);
+    g.addColorStop(0, "rgb(0 0 0 / .85)"); g.addColorStop(0.55, "rgb(0 0 0 / .7)"); g.addColorStop(1, "rgb(0 0 0 / 0)");
+    this.ctx.globalCompositeOperation = "destination-out";
+    this.ctx.fillStyle = g; this.ctx.fillRect(0, 0, this.w, px);
+    this.ctx.globalCompositeOperation = "source-over";
   }
   /** Free decoded frames when the world is far away. */
   rest() { for (const c of this.clips.values()) c.rest(); }

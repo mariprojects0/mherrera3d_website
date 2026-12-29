@@ -4,10 +4,15 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { Player, type Key } from "@/lib/player";
+import { Player, type Key, type Spot } from "@/lib/player";
 import { change, WIPE } from "@/lib/wipe";
 
 gsap.registerPlugin(ScrollTrigger);
+
+/** `size`: width and height of the product at the end of its clip, in scene px. `over`: how much of the name it covers. `wide`: the most it may take of the screen's width.
+ *  `below`: the name goes under the product instead of over it. `place`: for products that are not drawn on the canvas; on computers it gets null. */
+type Share = { size: [number, number]; over: number; wide: number; below?: boolean; place?: (spot: Spot | null, stage: HTMLElement) => void };
+const MENU = 74, GAP = 14; // px kept free for the menu, and between the product and the text
 
 export type WorldProps = {
   id: string;
@@ -25,12 +30,14 @@ export type WorldProps = {
   words: (tl: gsap.core.Timeline, q: (s: string) => Element[]) => void;
   /** where in the story the short line and the button appear */
   end: number;
+  /** phones: how the name and the product share the space between the menu and the text */
+  share: Share;
   /** called when there is something to show */
   onReady?: () => void;
   children?: ReactNode;
 };
 
-export function World({ id, name, say, ink, length, clips = [], paint, words, end, onReady, children }: WorldProps) {
+export function World({ id, name, say, ink, length, clips = [], paint, words, end, share, onReady, children }: WorldProps) {
   const root = useRef<HTMLElement>(null), pin = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -56,7 +63,21 @@ export function World({ id, name, say, ink, length, clips = [], paint, words, en
     near.observe(el);
     const ro = new ResizeObserver(() => player?.resize());
     if (canvas.current) ro.observe(canvas.current);
-    return () => { ctx.revert(); near.disconnect(); ro.disconnect(); player?.destroy(); };
+
+    // on upright screens the name and the product end up between the menu and the text, whatever the size of the phone
+    const stage = box.querySelector<HTMLElement>(".stage")!, tag = box.querySelector<HTMLElement>(".tag")!, word = box.querySelector<HTMLElement>(".fit span, .sign")!;
+    const settle = () => {
+      const w = stage.clientWidth, name = word.offsetHeight, room = tag.offsetTop - GAP - MENU, { size, over, wide, below, place } = share;
+      if (w >= stage.clientHeight || !name) { stage.style.removeProperty("--name"); if (player) player.spot = null; place?.(null, stage); return; }
+      const free = name * (1 - over), s = Math.min((wide * w) / size[0], (room - free) / size[1]), top = MENU + (room - free - size[1] * s) * 0.45;
+      stage.style.setProperty("--name", `${below ? top + size[1] * s - name * over : top}px`);
+      const spot = { s, y: below ? top : top + free };
+      place?.(spot, stage);
+      if (player) { player.spot = spot; player.redraw(); }
+    };
+    const fits = new ResizeObserver(settle);
+    [stage, tag, word].forEach((e) => fits.observe(e));
+    return () => { ctx.revert(); near.disconnect(); ro.disconnect(); fits.disconnect(); player?.destroy(); };
   }, []);
 
   return (

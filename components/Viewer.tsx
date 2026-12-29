@@ -1,5 +1,6 @@
 "use client";
 // A 3D project in one screen: pick a view on the left, see it on the right. Nothing to scroll.
+// On phones the views are buttons under the picture, all of them in sight.
 import { useEffect, useRef, useState } from "react";
 import { MEDIA } from "@/lib/media";
 import type { Scene, View } from "@/lib/projects";
@@ -35,7 +36,6 @@ function Screen({ scene: { slug, name, line, cover, hero }, view, on }: { scene:
 
 export function Viewer({ scene, next }: { scene: Scene; next: { slug: string; name: string } }) {
   const [now, setNow] = useState(0), [seen, setSeen] = useState([0]);
-  const list = useRef<HTMLUListElement>(null);
   const n = scene.views.length;
   const show = (i: number) => { const k = (i + n) % n; setNow(k); setSeen((s) => (s.includes(k) ? s : [...s, k])); history.replaceState(null, "", `#${scene.views[k].key}`); };
 
@@ -53,17 +53,15 @@ export function Viewer({ scene, next }: { scene: Scene; next: { slug: string; na
     addEventListener("keydown", key);
     return () => removeEventListener("keydown", key);
   }, []);
-  // on phones the views are a strip: keep the chosen one in sight
-  useEffect(() => { const li = list.current?.children[now] as HTMLElement | undefined; if (li && list.current!.scrollWidth > list.current!.clientWidth) list.current!.scrollTo({ left: li.offsetLeft - 20, behavior: "smooth" }); }, [now]);
 
   const view = scene.views[now];
   return (
-    <main className={`viewer v-${scene.slug}${scene.tint ? " fits" : ""}`} style={scene.tint ? ({ "--word": longest(scene.name), "--bg": scene.tint, "--card": `color-mix(in srgb, ${scene.tint}, #fff 13%)` } as React.CSSProperties) : undefined}>
+    <main className={`viewer v-${scene.slug}${scene.tint ? " fits" : ""}`} style={scene.tint ? ({ "--word": longest(scene.name), "--all": scene.name.length, "--bg": scene.tint, "--card": `color-mix(in srgb, ${scene.tint}, #fff 13%)` } as React.CSSProperties) : undefined}>
       <div className="bar"><Nav /></div>
       <div className="side">
         <h1>{scene.name}</h1>
         <p className="line">{scene.line}</p>
-        <ul ref={list}>
+        <ul data-n={n}>
           {scene.views.map((v, i) => (
             <li key={v.key} data-on={i === now} data-short={!v.text || undefined}>
               <button type="button" aria-expanded={i === now} aria-controls="text" onClick={() => show(i)}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M12 7.5v9M7.5 12h9" /></svg>{v.title}</button>
@@ -77,7 +75,7 @@ export function Viewer({ scene, next }: { scene: Scene; next: { slug: string; na
             <button type="button" aria-label="Previous view" onClick={() => show(now - 1)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6" /></svg></button>
             <button type="button" aria-label="Next view" onClick={() => show(now + 1)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></button>
           </div>
-          <a href={`/work/${next.slug}/`}>Next: {next.name}</a>
+          <a href={`/work/${next.slug}/`}>Next<i> project</i><span>: {next.name}</span></a>
         </div>
       </div>
       <div className="screen">
