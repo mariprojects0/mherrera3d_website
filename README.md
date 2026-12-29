@@ -30,6 +30,7 @@ python3 scripts/serve.py   # shows "out" at http://localhost:4190
 | Entrance and header of the home page | `components/Site.tsx` |
 | Colors, type and layout | `app/globals.css` |
 | Where the videos are served from | `lib/media.ts` |
+| Visit counter (Cloudflare Web Analytics) | `app/layout.tsx` |
 
 ## How the renders move
 

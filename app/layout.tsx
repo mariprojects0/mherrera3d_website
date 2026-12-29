@@ -23,7 +23,11 @@ export const viewport: Viewport = { width: "device-width", initialScale: 1, view
 export default function Layout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" className={`${syne.variable} ${sans.variable} ${nunito.variable} ${cormorant.variable} ${anton.variable} ${fraunces.variable} ${mono.variable}`}>
-      <body>{children}<Passage /></body>
+      <body>
+        {children}<Passage />
+        {/* Cloudflare Web Analytics: counts the visits. The token is public */}
+        <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "e14e1bbdaee043d08f67e9e38ea46df3"}' />
+      </body>
     </html>
   );
 }
