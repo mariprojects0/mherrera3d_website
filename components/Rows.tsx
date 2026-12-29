@@ -3,14 +3,14 @@
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { clamp } from "@/lib/math";
-import { outside, works, type Work } from "@/lib/works";
+import { works, type Work } from "@/lib/works";
 
 const SHAPES = [1.62, 1.28, 1.78, 1.12, 1.46]; // width of the cards, for one of height
 const SPEED = 38; // px per second
 
 function Card({ work, shape, copy }: { work: Work; shape: number; copy: boolean }) {
   return (
-    <a className="card" href={work.href} style={{ aspectRatio: shape }} draggable={false} {...(outside(work) && { target: "_blank", rel: "noopener" })} {...(copy && { "aria-hidden": true, tabIndex: -1 })}>
+    <a className="card" href={work.href} style={{ aspectRatio: shape }} draggable={false} {...(copy && { "aria-hidden": true, tabIndex: -1 })}>
       <img src={`/work/${work.id}.webp`} alt="" width={1200} height={800} loading="lazy" decoding="async" draggable={false} />
       <span><b>{work.name}</b> <i>{work.kind}</i></span>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M8 6h10v10" fill="none" stroke="currentColor" strokeWidth="1.8" /></svg>

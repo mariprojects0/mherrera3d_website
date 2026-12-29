@@ -5,9 +5,9 @@ import { useEffect, useRef, useState } from "react";
 import sizes from "@/lib/stills.json";
 
 const DOCK = 122; // what the island needs around the picture, in height
-const WIDE = 1.3; // wider renders are cropped to this, so they can be bigger
+const WIDE = 1.3; // wider renders are cropped to this, so they can be bigger, unless `whole` asks for all of it
 
-export function Island({ slug, stills, on }: { slug: string; stills: [string, string][]; on: boolean }) {
+export function Island({ slug, stills, on, whole }: { slug: string; stills: [string, string][]; on: boolean; whole?: boolean }) {
   const stage = useRef<HTMLDivElement>(null), dock = useRef<HTMLDivElement>(null), view = useRef<HTMLDivElement>(null);
   const [now, setNow] = useState(0), [near, setNear] = useState(false), [open, setOpen] = useState(false);
   const [box, setBox] = useState({ w: 0, h: 0, dpr: 1 });
@@ -23,7 +23,7 @@ export function Island({ slug, stills, on }: { slug: string; stills: [string, st
   useEffect(() => { if (!on) { setOpen(false); return; } const t = setTimeout(() => setOpen(true), 380); return () => clearTimeout(t); }, [on]);
 
   // the shape of the picture: as big as the space allows, and never bigger than the render itself
-  const [iw, ih] = size[stills[now][0]], shape = Math.min(iw / ih, WIDE);
+  const [iw, ih] = size[stills[now][0]], shape = Math.min(iw / ih, whole ? 2 : WIDE);
   const h = Math.max(0, Math.min(box.h - DOCK, (box.w - 20) / shape, (ih * 1.12) / Math.max(1, box.dpr))) * (near || box.w < 600 ? 1 : 0.92);
   const pill = Math.min(box.w, stills.length * 52 + 24);
 

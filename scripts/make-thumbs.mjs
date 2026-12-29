@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import sharp from 'sharp';
 
 const DOCS = process.env.DOCS || homedir() + '/Documents';
-const M = `${DOCS}/Motion01`, R = `${M}/Showreel_3D_v2`, OLD = `${DOCS}/mherrera3d_website`, MXM = `${DOCS}/COMPRESS/Masxmenos`;
+const M = `${DOCS}/Motion_Work/Projects`, OLD = `${DOCS}/mherrera3d_website`, MXM = `${DOCS}/COMPRESS/Masxmenos`;
 const GINOS = process.env.GINOS || `${DOCS}/COMPRESS/GIno's `;
 const HERE = new URL('../source-images/', import.meta.url).pathname;
 const OUT = new URL('../public/work/', import.meta.url).pathname;
@@ -41,15 +41,15 @@ async function tiles(name, w, h, bg, spots) {
 }
 
 if (want('cards')) await all([
-  card('instax', `${R}/Instax/Render/INSTAX_heyyou_16x9_60fps/INSTAX_heyyou_16x9_60fps_0313.png`, '#c9b8f5'),
-  card('halo', `${M}/Esmeralda/Website/Stills/JPG/halo-01-pendant.jpg`, '#04382a', [0, 0.3, 1, 0.4]),
-  card('jbl', `${R}/JBL_Clip5/Render/JBL_7W_16x9_60fps/JBL_7W_16x9_60fps_0766.png`, '#ff5a1f'),
-  card('spionen', `${R}/Spionen/Render/SPIONEN_SHOT03_60fps/SPIONEN_SHOT03_60fps_0092.png`, '#000', [0.2, 0.3, 0.6, 0.7]),
-  card('tiffany', `${R}/Tiffany/Render/TIF_shot3_60fps/TIF_shot3_60fps_0092.png`, '#81d8d0'),
-  card('chance', `${R}/Chanel/Render/scene2_16x9_60fps/scene2_0270.png`),
-  card('coffee', `${R}/Owl_Coffee/Render/OWL_row_16x9_60fps/OWL_row_16x9_60fps_0408.png`),
-  card('coronel', `${R}/El_Coronel/Render/CORONEL_title_60fps/CORONEL_title_60fps_0339.png`),
-  card('filomena', `${R}/Filomena/Render/FILOMENA_cake_16x9_60fps/FILOMENA_cake_16x9_60fps_0437.png`),
+  card('instax', `${M}/Instax/60fps/Render/INSTAX_heyyou_16x9_60fps/INSTAX_heyyou_16x9_60fps_0313.png`, '#c9b8f5'),
+  card('halo', `${M}/Halo/Website/Stills/JPG/halo-01-pendant.jpg`, '#04382a', [0, 0.3, 1, 0.4]),
+  card('jbl', `${M}/JBL/60fps/Render/JBL_7W_16x9_60fps/JBL_7W_16x9_60fps_0766.png`, '#ff5a1f'),
+  card('spionen', `${M}/Spionen/60fps/Render/SPIONEN_SHOT03_60fps/SPIONEN_SHOT03_60fps_0092.png`, '#000', [0.2, 0.3, 0.6, 0.7]),
+  card('tiffany', `${M}/Tiffany/60fps/Render/TIF_shot3_60fps/TIF_shot3_60fps_0092.png`, '#81d8d0'),
+  card('chance', `${M}/Chanel/60fps/Render/scene2_16x9_60fps/scene2_0270.png`),
+  card('coffee', `${M}/Owl_Coffee/60fps/Render/OWL_row_16x9_60fps/OWL_row_16x9_60fps_0408.png`),
+  card('coronel', `${M}/El_Coronel/60fps/Render/CORONEL_title_60fps/CORONEL_title_60fps_0339.png`),
+  card('filomena', `${M}/Filomena/60fps/Render/FILOMENA_cake_16x9_60fps/FILOMENA_cake_16x9_60fps_0437.png`),
   card('northface', `${HERE}northface.png`, '#000', [0, 0.18, 1, 0.64]),
   card('logos', `${HERE}logos.png`),
   card('experiments', `${HERE}experiments.png`),
@@ -62,19 +62,17 @@ if (want('cards')) await all([
   card('vintage', `${OLD}/Props/Vintagescene/Dahlia/Beautyall/beauty_render1_00059.png`, '#d9b98c', [0.2, 0, 0.6, 1]),
   card('island', `${OLD}/Environments/island/beauty/beauty_RenderCam_00079.png`),
   card('scientist', `${OLD}/AllDemoreel/scientist/02_MarianaHerrera_FinalCharacter_RenderCam_body_FullQuality.jpg`, '#000', [0.35, 0.1, 0.65, 0.9]),
-  // No picture of The Tourist on this Mac yet: a plain name card until there is one.
-  sharp(Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800"><rect width="1200" height="800" fill="#c4693d"/><text x="600" y="425" font-family="Helvetica" font-weight="bold" font-size="92" fill="#2b0f05" text-anchor="middle">The Tourist</text></svg>')).webp({ quality: 85 }).toFile(`${OUT}tourist.webp`),
 ]));
 
 const board = (group, src, more) => pic(`${group}/storyboard`, src, { w: 2200, q: 82, ...more });
 if (want('halo')) await all([
-  pic('halo/01-pendant', `${M}/Esmeralda/Website/Stills/JPG/halo-01-pendant.jpg`, { w: 1080 }),
-  board('halo', `${M}/Esmeralda/Website/halo-storyboard.png`),
+  pic('halo/01-pendant', `${M}/Halo/Website/Stills/JPG/halo-01-pendant.jpg`, { w: 1080 }),
+  board('halo', `${M}/Halo/Website/halo-storyboard.png`),
   pic('halo/viewport', `${HERE}poster-halo-viewport.png`, { w: 1080 }),
 ]);
 if (want('instax')) await all([
   pic('instax/hey', `${HERE}instax-hey.png`, { w: 1080 }),
-  board('instax', `${M}/Camara/Bocetos/instax-storyboard-2.png`),
+  board('instax', `${M}/Instax/Bocetos/instax-storyboard-2.png`),
   pic('instax/viewport', `${HERE}instax-viewport.png`, { w: 1080 }),
 ]);
 if (want('jbl')) await all([
@@ -89,7 +87,7 @@ if (want('coffee')) {
 
 // The stills of the dynamic island: frames of the final renders, in their own size, laid on the colors of each film.
 // name: [frame, light, dark, crop]. The colors make a soft glow behind the transparent render.
-const H = `${R}/Halo/Render`, J = `${R}/JBL_Clip5/Render`, I = `${R}/Instax/Render`, O = `${R}/Owl_Coffee/Render`;
+const H = `${M}/Halo/60fps/Render`, J = `${M}/JBL/60fps/Render`, I = `${M}/Instax/60fps/Render`, O = `${M}/Owl_Coffee/60fps/Render`;
 const STILLS = {
   halo: { rock: [`${H}/rock/HALO_rock_0159.png`, '#0d5a52', '#041a24'], burst: [`${H}/burst/HALO_burst_0225.png`, '#0f6a58', '#04222a'], gold: [`${H}/gold/HALO_gold_0505.png`, '#3a2413', '#120a05'], chain: [`${H}/chain/HALO_chain_0683.png`, '#6b3a1c', '#1a0d08'], flower: [`${H}/film_9x16_60fps/collar/@0990`, '#0a5a45', '#02241b', [0, 0.2, 1, 0.66]], petal: [`${H}/flower/HALO_flower_1099.png`, '#6b3a1c', '#1a0d08'] },
   jbl: { hook: [`${J}/JBL_hook_16x9_60fps/JBL_hook_16x9_60fps_0142.png`, '#ff7a33', '#ff4e08'], front: [`${J}/JBL_7W_16x9_60fps/JBL_7W_16x9_60fps_0721.png`, '#fbf6ec', '#e6dccb'], play: [`${J}/JBL_film_60fps/JBL_film_60fps_0661.png`, '#ff7a33', '#ff4e08'], tilt: [`${J}/JBL_film_60fps/JBL_film_60fps_0425.png`, '#2f63ff', '#0d38d8', [0.06, 0.2, 0.88, 0.7]], back: [`${J}/JBL_film_60fps/JBL_film_60fps_0992.png`, '#ff7a33', '#ff4e08', [0.02, 0.2, 0.96, 0.7]] },
@@ -97,7 +95,7 @@ const STILLS = {
   instax: { lens: [`${I}/INSTAX_lens_16x9_60fps/INSTAX_lens_16x9_60fps_0101.png`, '#c9bff5', '#a99fe6'], hey: [`${I}/INSTAX_heyyou_16x9_60fps/INSTAX_heyyou_16x9_60fps_0327.png`, '#ffeaa6', '#fbd468'], closer: [`${I}/INSTAX_film_60fps/INSTAX_film_60fps_0477.png`, '#ffeaa6', '#fbd468', [0, 0.26, 1, 0.74]], button: [`${I}/INSTAX_film_60fps/INSTAX_film_60fps_0607.png`, '#d6f2e2', '#aeddc6'], photo: [`${I}/INSTAX_film_60fps/INSTAX_film_60fps_0955.png`, '#ffd9e2', '#f7b3c4', [0.06, 0.18, 0.88, 0.74]], oops: [`${I}/INSTAX_film_60fps/INSTAX_film_60fps_1215.png`, '#beb3f3', '#9b8fe2', [0.04, 0.13, 0.92, 0.66]] },
 };
 if (want('stills')) {
-  const sizes = {};
+  const sizes = JSON.parse(fs.readFileSync(new URL('../lib/stills.json', import.meta.url))); // the pages of scripts/make-pages.mjs share this file
   for (const [group, list] of Object.entries(STILLS)) await all(Object.entries(list).map(async ([n, [file, light, dark, crop]]) => {
     const src = file.includes('@') ? `${file.split('@')[0]}${fs.readdirSync(file.split('@')[0]).find((f) => f.endsWith(file.split('@')[1] + '.png'))}` : file;
     let im = sharp(src); const m = await im.metadata();
@@ -110,7 +108,7 @@ if (want('stills')) {
     fs.mkdirSync(`${OUT}${group}`, { recursive: true });
     await sharp(out).flatten({ background: '#000' }).webp({ quality: 90, effort: 5, smartSubsample: true }).toFile(`${OUT}${group}/still-${n}.webp`);
     await sharp(out).flatten({ background: '#000' }).resize({ width: 160, height: 160, fit: 'cover' }).webp({ quality: 84 }).toFile(`${OUT}${group}/still-${n}-s.webp`);
-    (sizes[group] ??= {})[n] = [w, h];
+    sizes[group][n] = [w, h];
   }));
   fs.writeFileSync(new URL('../lib/stills.json', import.meta.url), JSON.stringify(sizes, null, 1));
 }

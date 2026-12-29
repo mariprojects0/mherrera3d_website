@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import sharp from 'sharp';
 
-const RENDERS = process.env.RENDERS || homedir() + '/Documents/Motion01/Showreel_3D_v2';
+const RENDERS = process.env.RENDERS || homedir() + '/Documents/Motion_Work/Projects';
 const OUT = new URL('../public/seq/', import.meta.url).pathname;
 
 const TINS = new URL('../../renders/coffee', import.meta.url).pathname; // made by blender/coffee.py
@@ -15,17 +15,17 @@ const TINS = new URL('../../renders/coffee', import.meta.url).pathname; // made 
 // frames: [from, to, step] stretches of the render. crop: [x, y, width, height] in render pixels.
 // size: output width on desktop. phone: output width on phones.
 const CLIPS = {
-  'halo/rock': { dir: 'Halo/Render/rock', name: 'HALO_rock_', frames: [[118, 178, 2]], crop: [320, 0, 1280, 1080], size: 1280, phone: 640, q: 74 },
-  'halo/burst': { dir: 'Halo/Render/burst', name: 'HALO_burst_', frames: [[178, 272, 2]], crop: [0, 0, 1920, 1080], size: 1600, phone: 900, q: 68 },
-  'halo/bloom': { dir: 'Halo/Render/film_9x16_60fps/collar', name: 'collar_', frames: [[872, 992, 2]], crop: [0, 0, 1080, 1560], size: 1080, phone: 640, q: 78 },
-  'halo/necklace': { dir: 'Halo/Render/necklace', name: 'HALO_necklace_', frames: [[1365, 1460, 1]], crop: [380, 0, 1160, 1080], size: 1160, phone: 720, q: 78 },
+  'halo/rock': { dir: 'Halo/60fps/Render/rock', name: 'HALO_rock_', frames: [[118, 178, 2]], crop: [320, 0, 1280, 1080], size: 1280, phone: 640, q: 74 },
+  'halo/burst': { dir: 'Halo/60fps/Render/burst', name: 'HALO_burst_', frames: [[178, 272, 2]], crop: [0, 0, 1920, 1080], size: 1600, phone: 900, q: 68 },
+  'halo/bloom': { dir: 'Halo/60fps/Render/film_9x16_60fps/collar', name: 'collar_', frames: [[872, 992, 2]], crop: [0, 0, 1080, 1560], size: 1080, phone: 640, q: 78 },
+  'halo/necklace': { dir: 'Halo/60fps/Render/necklace', name: 'HALO_necklace_', frames: [[1365, 1460, 1]], crop: [380, 0, 1160, 1080], size: 1160, phone: 720, q: 78 },
   // it turns to show its back, turns again, and the carabiner opens once
-  'jbl/turn': { dir: 'JBL_Clip5/Render/JBL_film_60fps', name: 'JBL_film_60fps_', frames: [[892, 926, 1], [1098, 1140, 1], [1142, 1200, 2], [1206, 1368, 6]], crop: [120, 540, 840, 1260], size: 800, phone: 460, q: 68 },
+  'jbl/turn': { dir: 'JBL/60fps/Render/JBL_film_60fps', name: 'JBL_film_60fps_', frames: [[892, 926, 1], [1098, 1140, 1], [1142, 1200, 2], [1206, 1368, 6]], crop: [120, 540, 840, 1260], size: 800, phone: 460, q: 68 },
   'coffee/turn': { dir: `${TINS}/turn`, name: '', frames: [[26, 194, 4]], crop: [180, 420, 720, 1080], size: 720, phone: 480, q: 84 },
   'coffee/pair': { dir: `${TINS}/pair`, name: '', frames: [[560, 720, 4]], crop: [0, 380, 1080, 1160], size: 1080, phone: 640, q: 84 },
   // from the side, the lens slides out and it turns to look at you
-  'instax/wake': { dir: 'Instax/Render/INSTAX_film_60fps', name: 'INSTAX_film_60fps_', frames: [[124, 246, 2]], crop: [110, 620, 1280, 1720], size: 1000, phone: 520, q: 78 },
-  'instax/hey': { dir: 'Instax/Render/INSTAX_film_60fps', name: 'INSTAX_film_60fps_', frames: [[248, 400, 2]], crop: [110, 620, 1280, 1720], size: 1000, phone: 520, q: 78 },
+  'instax/wake': { dir: 'Instax/60fps/Render/INSTAX_film_60fps', name: 'INSTAX_film_60fps_', frames: [[124, 246, 2]], crop: [110, 620, 1280, 1720], size: 1000, phone: 520, q: 78 },
+  'instax/hey': { dir: 'Instax/60fps/Render/INSTAX_film_60fps', name: 'INSTAX_film_60fps_', frames: [[248, 400, 2]], crop: [110, 620, 1280, 1720], size: 1000, phone: 520, q: 78 },
 };
 
 const only = process.argv.slice(2);

@@ -7,23 +7,26 @@ import { Breakdown, Whole } from "./Breakdown";
 import { Island } from "./Island";
 import { Nav } from "./Nav";
 
-function Screen({ scene: { slug, name, line }, view, on }: { scene: Scene; view: View; on: boolean }) {
+/** letters of the longest word: the big titles shrink until it fits */
+const longest = (s: string) => Math.max(...s.split(" ").map((w) => w.length));
+
+function Screen({ scene: { slug, name, line, cover }, view, on }: { scene: Scene; view: View; on: boolean }) {
   const video = useRef<HTMLVideoElement>(null);
   const silent = "video" in view && !view.video.sound;
   // leaving a view stops its video; the silent ones start again when they come back
   useEffect(() => { const v = video.current; if (!v) return; if (!on) v.pause(); else if (silent) v.play().catch(() => {}); }, [on, silent]);
   if ("parts" in view) return <Breakdown slug={slug} name={name} on={on} {...view.parts} />;
-  if ("stills" in view) return <Island slug={slug} stills={view.stills} on={on} />;
+  if ("stills" in view) return <Island slug={slug} stills={view.stills} on={on} whole={!!cover} />;
   if ("story" in view) return (
     <article className="story">
-      <header><Whole slug={slug} /><h2>{line}</h2></header>
+      <header>{cover ? <img src={cover} alt="" /> : <Whole slug={slug} />}<h2 style={{ "--word": longest(line) } as React.CSSProperties}>{line}</h2></header>
       <div>{view.story.more.map((p) => <p key={p}>{p}</p>)}</div>
       <dl>{view.story.facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
     </article>
   );
   if ("video" in view) {
     const { file, poster, sound, w, h } = view.video;
-    return <video ref={video} src={`${MEDIA}/${file}`} poster={poster} width={w} height={h} style={{ aspectRatio: `${w} / ${h}` }} controls playsInline preload={on ? "metadata" : "none"} {...(!sound && { muted: true, loop: true, autoPlay: on })} aria-label={view.title} />;
+    return <video ref={video} src={`${MEDIA}/${file}`} poster={poster} width={w} height={h} style={{ aspectRatio: `${w} / ${h}`, "--shape": w / h } as React.CSSProperties} controls playsInline preload={on ? "metadata" : "none"} {...(!sound && { muted: true, loop: true, autoPlay: on })} aria-label={view.title} />;
   }
   const { src, alt, w, h, full } = view.image;
   const img = <img src={src} alt={alt} width={w} height={h} />;
@@ -55,20 +58,20 @@ export function Viewer({ scene, next }: { scene: Scene; next: { slug: string; na
 
   const view = scene.views[now];
   return (
-    <main className={`viewer v-${scene.slug}`}>
+    <main className={`viewer v-${scene.slug}${scene.tint ? " fits" : ""}`} style={scene.tint ? ({ "--word": longest(scene.name), "--bg": scene.tint, "--card": `color-mix(in srgb, ${scene.tint}, #fff 13%)` } as React.CSSProperties) : undefined}>
       <div className="bar"><Nav /></div>
       <div className="side">
         <h1>{scene.name}</h1>
         <p className="line">{scene.line}</p>
         <ul ref={list}>
           {scene.views.map((v, i) => (
-            <li key={v.key} data-on={i === now}>
+            <li key={v.key} data-on={i === now} data-short={!v.text || undefined}>
               <button type="button" aria-expanded={i === now} aria-controls="text" onClick={() => show(i)}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M12 7.5v9M7.5 12h9" /></svg>{v.title}</button>
-              <div className="more"><p>{v.text}</p></div>
+              {v.text && <div className="more"><p>{v.text}</p></div>}
             </li>
           ))}
         </ul>
-        <p className="under" id="text" aria-live="polite">{view.text}</p>
+        <p className="under" id="text" aria-live="polite" hidden={!scene.views.some((v) => v.text)}>{view.text}</p>
         <div className="foot">
           <div className="arrows">
             <button type="button" aria-label="Previous view" onClick={() => show(now - 1)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6" /></svg></button>
