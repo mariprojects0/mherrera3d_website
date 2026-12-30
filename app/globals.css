@@ -271,9 +271,8 @@ html:has(.sheet[open]) { overflow: hidden; }
 .v-instax .paper { --accent: #7d6fd6; }
 .reg { position: absolute; width: 13px; height: 13px; margin: 14px; background: linear-gradient(currentColor, currentColor) center / 100% 1px no-repeat, linear-gradient(currentColor, currentColor) center / 1px 100% no-repeat; opacity: .5; }
 .reg:nth-of-type(1) { left: 0; top: 0; } .reg:nth-of-type(2) { right: 0; top: 0; } .reg:nth-of-type(3) { left: 0; bottom: 0; } .reg:nth-of-type(4) { right: 0; bottom: 0; }
-.paper figcaption { position: absolute; z-index: 2; inset: 30px 30px auto; display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; pointer-events: none; }
+.paper figcaption { position: absolute; z-index: 2; inset: 30px 30px auto; display: flex; align-items: flex-start; pointer-events: none; }
 .paper figcaption b { font: var(--heavy) clamp(24px, 4.4cqw, 40px)/1.05 var(--face); letter-spacing: -.01em; padding-bottom: 8px; border-bottom: 5px solid var(--accent); }
-.paper figcaption span { font-size: 12.5px; line-height: 1.45; text-align: right; }
 .guides { position: absolute; inset: 0; opacity: 0; transition: opacity .3s; }
 .guides path { fill: none; stroke: #1c1510; stroke-width: 1; stroke-dasharray: 5 5; opacity: .42; }
 .paper[data-open="true"] .guides { opacity: 1; transition: opacity .7s .8s; }
@@ -299,7 +298,6 @@ html:has(.sheet[open]) { overflow: hidden; }
 @container (max-width: 560px) {
   .paper figcaption { inset: 18px 16px auto; }
   .paper figcaption b { border-bottom-width: 4px; padding-bottom: 5px; }
-  .paper figcaption span { font-size: 11px; }
   .paper dt { font-size: 11px; letter-spacing: 0; }
   .paper dd { display: none; }
   .motto { left: 16px; bottom: 14px; min-height: 38px; display: flex; align-items: center; font-size: 12px; max-width: calc(100% - 176px); }

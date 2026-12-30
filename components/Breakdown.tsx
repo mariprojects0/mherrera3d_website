@@ -95,7 +95,7 @@ export function Breakdown({ slug, name, alt, note, labels, on }: Props) {
   return (
     <figure ref={sheet} className="paper" data-open={open} data-hot={hot !== null} aria-label={alt}>
       <i className="reg" /><i className="reg" /><i className="reg" /><i className="reg" />
-      <figcaption><b>{name}</b><span>Modeled in Blender<br />{parts.length} layers</span></figcaption>
+      <figcaption><b>{name}</b></figcaption>
       {plan && (
         <>
           <svg className="guides" width={size.w} height={size.h} aria-hidden="true"><path d={plan.guides} /></svg>
