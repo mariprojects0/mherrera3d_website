@@ -10,7 +10,7 @@ const PUBLIC = new URL('../public/', import.meta.url).pathname, W = 1200, H = 63
 // or the two colors of the glow behind it (the ones of make-thumbs.mjs), to go on with that glow
 const PICTURES = {
   northface: ['northface'], halo: ['halo/still-necklace', { light: '#6b3a1c', dark: '#1a0d08' }], ginos: ['ginos'], chance: ['chance/still-three'], jbl: ['jbl', 'wide'],
-  flaregun: ['flaregun/still-side'], spionen: ['spionen/still-mirror', [0.18, 0.27, 0.64]], coffee: ['coffee'], pirate: ['pirate/still-all'], filomena: ['filomena', [0, 0.07, 1]],
+  flaregun: ['flaregun/still-side'], spionen: ['spionen/still-mirror', [0.18, 0.27, 0.64]], coffee: ['coffee'], pirate: ['pirate/still-all'], filomena: ['filomena/still-table', [0, 0.14, 1]],
   scientist: ['scientist'], instax: ['instax', 'wide'], gemstone: ['gemstone', 'wide'], tiffany: ['tiffany/still-title'], masxmenos: ['masxmenos'], coronel: ['coronel'],
   vintage: ['vintage/still-player', [0, 0, 1]], logos: ['logos/still-xbox'], island: ['island/still-wide'], experiments: ['experiments'],
 };
