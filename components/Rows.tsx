@@ -9,17 +9,17 @@ const SHAPES = [1.62, 1.28, 1.78, 1.12, 1.46]; // width of the cards, for one of
 const SPEED = 38; // px per second
 const SLOW = 24; //  the same, for people who ask for less motion: the rows still move on their own, slower and without following the scroll
 
-function Card({ work, shape, copy }: { work: Work; shape: number; copy: boolean }) {
+function Card({ work, shape, copy, soon }: { work: Work; shape: number; copy: boolean; soon: boolean }) {
   return (
     <a className="card" href={work.href} style={{ aspectRatio: shape }} draggable={false} {...(copy && { "aria-hidden": true, tabIndex: -1 })}>
-      <img src={`/work/${work.id}.webp`} alt="" width={1200} height={800} loading="lazy" decoding="async" draggable={false} />
+      <img src={soon ? `/work/${work.id}.webp` : undefined} alt="" width={1200} height={800} loading="lazy" decoding="async" draggable={false} />
       <span><b>{work.name}</b> <i>{work.kind}</i></span>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M8 6h10v10" fill="none" stroke="currentColor" strokeWidth="1.8" /></svg>
     </a>
   );
 }
 
-function Row({ list, way, from, wheel }: { list: Work[]; way: 1 | -1; from: number; wheel?: boolean }) {
+function Row({ list, way, from, wheel, soon }: { list: Work[]; way: 1 | -1; from: number; wheel?: boolean; soon: boolean }) {
   const box = useRef<HTMLDivElement>(null), track = useRef<HTMLDivElement>(null), turn = useRef((_: 1 | -1) => {});
   useEffect(() => {
     const el = box.current!, tr = track.current!, calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -28,8 +28,6 @@ function Row({ list, way, from, wheel }: { list: Work[]; way: 1 | -1; from: numb
     const measure = () => { half = tr.scrollWidth / 2; };
     const ro = new ResizeObserver(measure); ro.observe(tr);
     const io = new IntersectionObserver(([e]) => { s.seen = e.isIntersecting; }); io.observe(el);
-    // the pictures are made ready two screens before they are needed, so the rows arrive without a hiccup
-    const early = new IntersectionObserver(([e]) => { if (!e.isIntersecting) return; early.disconnect(); for (const i of tr.querySelectorAll("img")) { i.loading = "eager"; i.decode().catch(() => {}); } }, { rootMargin: "250% 0px" }); early.observe(el.closest("section") ?? el);
     const tick = (_: number, ms: number) => {
       const dt = Math.min(ms, 50) / 1000, page = scrollY - s.page; s.page = scrollY;
       if (!s.seen) return;
@@ -66,15 +64,17 @@ function Row({ list, way, from, wheel }: { list: Work[]; way: 1 | -1; from: numb
     };
     const on: [string, any, any?][] = [["pointerenter", over], ["pointerleave", out], ["pointerdown", down], ["pointermove", move], ["pointerup", up], ["pointercancel", up], ["click", click, true], ["focusin", focus], ["focusout", out]];
     on.forEach(([n, f, o]) => el.addEventListener(n, f, o));
-    return () => { gsap.ticker.remove(tick); ro.disconnect(); io.disconnect(); early.disconnect(); removeEventListener("wheel", roll); on.forEach(([n, f, o]) => el.removeEventListener(n, f, o)); };
+    return () => { gsap.ticker.remove(tick); ro.disconnect(); io.disconnect(); removeEventListener("wheel", roll); on.forEach(([n, f, o]) => el.removeEventListener(n, f, o)); };
   }, [way, wheel]);
+  // the pictures are made ready one screen before they are needed, so the rows arrive without a hiccup
+  useEffect(() => { if (soon) for (const i of track.current!.querySelectorAll("img")) { i.loading = "eager"; i.decode().catch(() => {}); } }, [soon]);
   const arrow = (d: 1 | -1, name: string) => <button type="button" className={d < 0 ? "prev" : "next"} aria-label={name} onClick={() => turn.current(d)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={d < 0 ? "m15 5-7 7 7 7" : "m9 5 7 7-7 7"} /></svg></button>;
   return (
     <div className="lane">
     {arrow(-1, "Show the works before")}
     <div ref={box} className="row">
       <div ref={track} className="track">
-        {[false, true].map((copy) => <div key={String(copy)} className="set">{list.map((w, i) => <Card key={w.id} work={w} shape={SHAPES[(i + from) % SHAPES.length]} copy={!copy} />)}</div>)}
+        {[false, true].map((copy) => <div key={String(copy)} className="set">{list.map((w, i) => <Card key={w.id} work={w} shape={SHAPES[(i + from) % SHAPES.length]} copy={!copy} soon={soon} />)}</div>)}
       </div>
     </div>
     {arrow(1, "Show more works")}
@@ -83,9 +83,10 @@ function Row({ list, way, from, wheel }: { list: Work[]; way: 1 | -1; from: numb
 }
 
 const half = Math.ceil(works.length / 2);
-export const Rows = ({ wheel }: { wheel?: boolean }) => (
+/** `soon`: they are about to be seen. Until then their pictures are not asked for */
+export const Rows = ({ wheel, soon = true }: { wheel?: boolean; soon?: boolean }) => (
   <div className="rows">
-    <Row list={works.slice(0, half)} way={-1} from={0} wheel={wheel} />
-    <Row list={works.slice(half)} way={1} from={3} wheel={wheel} />
+    <Row list={works.slice(0, half)} way={-1} from={0} wheel={wheel} soon={soon} />
+    <Row list={works.slice(half)} way={1} from={3} wheel={wheel} soon={soon} />
   </div>
 );

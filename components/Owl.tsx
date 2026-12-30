@@ -5,14 +5,14 @@ import { Suspense, useEffect, useMemo, useRef } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Environment, Lightformer, useGLTF } from "@react-three/drei";
 import * as THREE from "three";
+import { LOGO } from "@/lib/files";
 import { lerp, smooth } from "@/lib/math";
 
 const HALF = Math.tan((12 * Math.PI) / 180); // half of the 24° lens
-const MODEL = "/logo/logo_3d.glb";
 const BEAT = 6.5; //   seconds for one wingbeat
 const REACH = 0.42; // how far the wings open, as a share of the full animation
 const HELLO = { beat: 4.4, reach: 0.52, from: 2.5, to: 7 }; // phones: the first wingbeat, and between which seconds it calms down
-useGLTF.preload(MODEL, false, false);
+useGLTF.preload(LOGO, false, true);
 
 function Studio() {
   return (
@@ -28,7 +28,7 @@ function Studio() {
 }
 
 function Owl() {
-  const { scene, animations } = useGLTF(MODEL, false, false);
+  const { scene, animations } = useGLTF(LOGO, false, true);
   const turn = useRef<THREE.Group>(null!), clock = useRef(0), beats = useRef(0), narrow = useThree((s) => s.size.width < s.size.height);
 
   const rig = useMemo(() => {

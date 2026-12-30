@@ -1,23 +1,21 @@
 "use client";
-// One project as a full screen: black wings pull it up with the scroll, and then its story plays by itself, every time someone comes down to it.
+// One project as a full screen: black wings pull it up, and then its story plays by itself, every time someone comes down to it.
 // Its name comes behind the product, and halfway come a short line and the way in. Nothing stops the visitor from going on.
-import { useEffect, useRef, type ReactNode } from "react";
+import { useContext, useEffect, useRef, type ReactNode } from "react";
 import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { DeckContext } from "@/lib/deck";
 import { Player, type Key } from "@/lib/player";
-import { change, WIPE } from "@/lib/wipe";
-
-gsap.registerPlugin(ScrollTrigger);
+import { Wings } from "./Wings";
 
 /** `size`: width and height of the product at the end of its clip, in scene px. `over`: how much of the name it covers. `wide`: the most it may take of the screen's width.
  *  `below`: the name goes under the product instead of over it. */
 type Share = { size: [number, number]; over: number; wide: number; below?: boolean };
-const HOLD = 0.5; //  screens of scroll the project stays, between its wings and the next ones
-const ARRIVED = 0.72; //  how far the wings are when the story starts
 const PATIENCE = 2.5; //  the most it waits for its files, in seconds
 const MENU = 74, GAP = 14; // px kept free for the menu, and between the product and the text
 
 export type WorldProps = {
+  /** its place in the page: 1 comes after the entrance */
+  place: number;
   id: string;
   name: string;
   /** one short line about the project */
@@ -35,19 +33,17 @@ export type WorldProps = {
   way: number;
   /** phones: how the name and the product share the space between the menu and the text */
   share: Share;
-  /** called when there is something to show */
-  onReady?: () => void;
   children: ReactNode;
 };
 
-export function World({ id, name, say, ink, seconds, clips, paint, words, way, share, onReady, children }: WorldProps) {
-  const root = useRef<HTMLElement>(null), pin = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null);
+export function World({ place, id, name, say, ink, seconds, clips, paint, words, way, share, children }: WorldProps) {
+  const deck = useContext(DeckContext), root = useRef<HTMLElement>(null), pin = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
     const el = root.current!, box = pin.current!;
     const player = new Player(canvas.current!, clips);
     const at = { s: 0 };
-    let told = false, visit = 0;
+    let visit = 0, timer: ReturnType<typeof setTimeout>;
     player.onPaint(() => paint(player, at.s));
 
     const ctx = gsap.context((self) => {
@@ -57,27 +53,22 @@ export function World({ id, name, say, ink, seconds, clips, paint, words, way, s
       words(tl, q);
       tl.set(q(".tag"), { autoAlpha: 1 }, way).fromTo(q(".tag > *"), { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, stagger: 0.12, ease: "power3.out" }, way);
 
-      // whoever comes back up from below finds it finished, and so does whoever lands further down the page
-      const tell = () => {
-        told = true;
-        if (el.getBoundingClientRect().bottom <= innerHeight + 2) { tl.progress(1); return; }
-        const mine = ++visit;
-        Promise.race([player.ready(), new Promise((r) => setTimeout(r, PATIENCE * 1000))]).then(() => { if (mine === visit) tl.play(); });
-      };
-      // whoever is above it again, with the project out of sight, will see the story from the start
-      const forget = () => { told = false; visit++; tl.pause(0); player.again(); };
-      const wipe = (p: number) => {
-        el.dataset.in = String(change(p, box, box.clientWidth, box.clientHeight));
-        if (p > ARRIVED && !told) tell();
-        else if (p <= 0 && told) forget();
-      };
-      wipe(0);
-      ScrollTrigger.create({ trigger: el, start: "top top", end: () => "+=" + innerHeight * WIPE, onUpdate: (s) => wipe(s.progress), onRefresh: (s) => wipe(s.progress) });
+      deck.add(place, {
+        el, pin: box,
+        // only the project on the screen and the next one download their pictures, and the ones that are far let go of their memory
+        turn: (rank) => { player.turn(rank); if (rank < 2) player.load(); else if (rank > 2) player.rest(); },
+        // the story starts when the wings are about to leave, if there are enough pictures
+        arrive: (wait) => {
+          const mine = ++visit;
+          Promise.all([new Promise((r) => { timer = setTimeout(r, wait); }), Promise.race([player.ready(), new Promise((r) => setTimeout(r, PATIENCE * 1000))])]).then(() => { if (mine === visit) tl.play(); });
+        },
+        // whoever comes back up from below finds it finished, and so does whoever lands further down the page
+        finish: () => { visit++; tl.progress(1); },
+        // whoever is above it again will see the story from the start
+        forget: () => { visit++; tl.pause(0); player.again(); },
+      });
     }, el);
 
-    // load before the visitor gets here, and let go of memory when they are far
-    const near = new IntersectionObserver(([e]) => { if (e.isIntersecting) player.load().then(onReady); else player.rest(); }, { rootMargin: "250% 0px" });
-    near.observe(el);
     const ro = new ResizeObserver(() => player.resize());
     ro.observe(canvas.current!);
 
@@ -93,23 +84,20 @@ export function World({ id, name, say, ink, seconds, clips, paint, words, way, s
     };
     const fits = new ResizeObserver(settle);
     [stage, tag, word].forEach((e) => fits.observe(e));
-    return () => { visit++; ctx.revert(); near.disconnect(); ro.disconnect(); fits.disconnect(); player.destroy(); };
+    return () => { visit++; clearTimeout(timer); ctx.revert(); ro.disconnect(); fits.disconnect(); player.destroy(); };
   }, []);
 
   return (
-    <section ref={root} id={id} aria-label={name} data-ink={ink} className={`world w-${id}`} style={{ height: `${(HOLD + 1 + WIPE * 2) * 100}vh`, marginTop: `${-(1 + WIPE) * 100}vh` }}>
-      <div ref={pin} className="pin">
-        <div className="ink" />
-        <div className="stage">
-          <div className="tint" />
-          {children}
-          <canvas ref={canvas} aria-hidden="true" />
-          <div className="tag">
-            <div><h2>{name}</h2><p>{say}</p></div>
-            <a className="go" href={`/work/${id}/`}>See the project</a>
-          </div>
+    <section ref={root} id={id} aria-label={name} data-ink={ink} className={`world w-${id}`}>
+      <Wings ref={pin}>
+        <div className="tint" />
+        {children}
+        <canvas ref={canvas} aria-hidden="true" />
+        <div className="tag">
+          <div><h2>{name}</h2><p>{say}</p></div>
+          <a className="go" href={`/work/${id}/`}>See the project</a>
         </div>
-      </div>
+      </Wings>
     </section>
   );
 }

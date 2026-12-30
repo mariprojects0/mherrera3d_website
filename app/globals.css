@@ -19,7 +19,7 @@ h1, h2, h3 { font-family: var(--display); font-weight: 800; line-height: 1; text
 
 /* ---------- header ---------- */
 .top { position: fixed; z-index: 30; inset: 0 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 20px;
-  padding: max(16px, env(safe-area-inset-top)) var(--pad) 0; pointer-events: none; transition: color .35s, transform .5s, opacity 1.1s; }
+  padding: max(16px, env(safe-area-inset-top)) var(--pad) 0; pointer-events: none; transition: color .35s, transform .5s, opacity 1.4s; }
 .top[data-on="false"] { opacity: 0; visibility: hidden; transform: translateY(-14px); }
 .top[data-away="true"]:not(:focus-within) { transform: translateY(-110%); }
 .top a, .bar a { pointer-events: auto; text-decoration: none; font-weight: 600; padding: 10px 0; }
@@ -53,18 +53,21 @@ html:has(.sheet[open]) { overflow: hidden; }
 .passage i + i { background: #000; }
 
 /* ---------- the entrance: only the logo ---------- */
-.hero { position: relative; }
-.hero .stage { position: sticky; top: 0; height: 100vh; background: radial-gradient(75% 65% at 50% 46%, #4a3a2e, #241b15 60%, #17110d); }
+.hero .stage { position: absolute; inset: 0; background: radial-gradient(75% 65% at 50% 46%, #4a3a2e, #241b15 60%, #17110d); }
 .hero .stage > * { opacity: 0; transition: opacity 1.4s; }
 .hero .stage[data-ready="true"] > * { opacity: 1; }
 
-/* ---------- pinned screens. Each one overlaps the end of the one before, and only what shows takes clicks ---------- */
-.world, .all { position: relative; pointer-events: none; }
-.pin { position: sticky; top: 0; height: 100vh; overflow: hidden; visibility: hidden; }
-.pin .stage { position: absolute; inset: 0; overflow: hidden; isolation: isolate; pointer-events: auto; will-change: clip-path; }
-.ink { position: absolute; inset: 0; background: #000; }
-.pin canvas { position: absolute; z-index: 2; inset: 0; width: 100%; height: 100%; }
-.pin canvas { transform: translate3d(0, var(--pull, 0px), 0); }
+/* ---------- the deck: every screen of the home page lies on the same still one, and the wings bring the next (lib/deck.ts) ---------- */
+.deck { position: sticky; top: 0; height: 100vh; overflow: hidden; }
+.pin { position: absolute; inset: 0; overflow: hidden; visibility: hidden; pointer-events: none; }
+.pin[data-on="true"] { visibility: visible; }
+.lift, .window, .ink { position: absolute; top: 0; left: 0; }
+.lift { width: 100%; will-change: transform; }
+.window { width: 100%; height: 100%; }
+.pin[data-at="here"] .window { clip-path: none !important; }
+.pin[data-at="here"] .ink { visibility: hidden; }
+.pin .stage { position: absolute; top: 0; left: 0; width: 100%; height: 100vh; overflow: hidden; isolation: isolate; pointer-events: auto; transform-origin: 0 0; will-change: transform; }
+.pin canvas { position: absolute; z-index: 2; inset: 0; width: 100%; height: 100%; will-change: transform; }
 
 .tint { position: absolute; inset: 0; z-index: 0; }
 .fit { position: absolute; z-index: 1; inset: 0; display: flex; justify-content: center; align-items: center; line-height: .8; white-space: nowrap; opacity: 0; }
@@ -241,6 +244,7 @@ html:has(.sheet[open]) { overflow: hidden; }
 .story { width: 100%; height: 100%; overflow: auto; border-radius: 18px; padding: clamp(20px, 5cqmin, 48px); background: var(--card); display: grid; grid-template-rows: minmax(0, 1fr) auto auto; gap: clamp(14px, 3.4cqh, 34px); }
 .story p { font-size: clamp(17px, 2.75cqmin, 24px); line-height: 1.42; text-wrap: pretty; }
 .story p:first-child { font-size: clamp(19px, 3.7cqmin, 32px); line-height: 1.24; font-weight: 500; letter-spacing: -.012em; margin-bottom: .7em; }
+.story p + p:has(b) { margin-top: .4em; }
 .story dl { display: flex; flex-wrap: wrap; gap: 12px 40px; padding-top: clamp(12px, 2.4cqh, 22px); border-top: 1.5px solid; font-size: 16px; line-height: 1.35; }
 .story dl div { flex: 0 1 auto; max-width: 21em; }
 .story dt { font-weight: 600; }

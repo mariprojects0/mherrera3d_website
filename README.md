@@ -16,10 +16,13 @@ python3 scripts/serve.py   # shows "out" at http://localhost:4190
 | The list of works in the two moving rows and in Motion, 3D Art and Branding | `lib/works.ts` |
 | The texts and images of a project page | `lib/projects.ts` |
 | The four projects of the home page: what each one does, second by second | `components/worlds.tsx` |
-| When their stories start, and how much scroll each project takes | `components/World.tsx` |
+| When their stories start | `components/World.tsx` |
+| The order of the home page | `ORDER`, in `components/Site.tsx` |
+| How much scroll each project takes | `lib/deck.ts` |
 | How each of them shares the screen with its text on phones | `share`, in `components/worlds.tsx` |
 | The 3D logo of the entrance and how it flaps | `components/Owl.tsx` |
-| The black wings that bring in the next project, and how thin they are | `lib/wipe.ts` |
+| The black wings that bring in the next project: how thin they are | `lib/wipe.ts` |
+| How fast they fly | `UP` and `DOWN`, in `lib/flight.ts` |
 | The 3D project pages (buttons on the left, image on the right) | `components/Viewer.tsx` |
 | The dynamic island with the renders | `components/Island.tsx` |
 | The product taken apart | `components/Breakdown.tsx` |
@@ -37,8 +40,15 @@ python3 scripts/serve.py   # shows "out" at http://localhost:4190
 
 ## How the renders move
 
-`pnpm sequences` turns transparent PNG renders into light WebP sequences in `public/seq`, one set for computers and one for phones. `lib/player.ts` loads them, the project on the screen first, and draws them on a canvas. The scroll only brings a project in: then its story plays by itself, every time someone comes down to it.
+`pnpm sequences` turns transparent PNG renders into light WebP sequences in `public/seq`, one set for computers and one for phones. `lib/player.ts` loads them and draws them on a canvas. Only the project on the screen and the next one are downloaded.
+
+The home page is a deck: the screens lie one over the other and stay still, and the scroll only says which one is on top (`lib/deck.ts`). When it passes a mark, the wings bring the next project by themselves (`lib/flight.ts`), and its story plays every time someone comes down to it. The shape of the wings is drawn once and then only moved, which is light for a phone.
+
 `pnpm thumbs` makes the cards of the rows, the stills of the island (at the size of the render) and the images of the project pages. `pnpm pages` makes the pictures of the fourteen projects that came from the previous site, from the 60 fps renders and from `source-images/pages`. The three scripts only read the originals. `pnpm share` makes the pictures of the links and the icons from the pictures already in `public`; `public/share/home.jpg` is a photo of the 3D logo of the entrance.
+
+The 3D logo, `public/logo/logo_3d.glb`, is compressed. After exporting a new one: `npx @gltf-transform/cli@4.5.1 meshopt new.glb public/logo/logo_3d.glb --level medium`.
+
+Browsers keep the logo and the sequences for a month (`public/_headers`). Their addresses end in a mark that changes when any of them changes (`next.config.mjs`, `lib/files.ts`), so a new version shows at once.
 
 `blender/breakdown.py` renders every part of a product on its own, in its place, and writes how far it travels. `pnpm thumbs breakdown` trims those layers and writes their outline to `lib/breakdown.json`, and the page moves them. `blender/plans.py` says how each product comes apart, and `blender/coffee.py` renders the tins without background. None of them saves the original .blend.
 

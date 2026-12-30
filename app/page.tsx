@@ -1,7 +1,8 @@
 import { preload } from "react-dom";
 import Site from "@/components/Site";
+import { LOGO } from "@/lib/files";
 
 export default function Home() {
-  preload("/logo/logo_3d.glb", { as: "fetch", crossOrigin: "anonymous" }); // the logo is the first thing to see
+  preload(LOGO, { as: "fetch", crossOrigin: "anonymous" }); // the logo is the first thing to see
   return <Site />;
 }

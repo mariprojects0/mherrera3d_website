@@ -10,7 +10,7 @@ const tall = (pl: Player) => pl.w < pl.h;
 const rest = (pl: Player, y: number, at: number) => (pl.spot ? { s: pl.spot.s, y: pl.spot.y + (at - y) * pl.spot.s } : { s: 0.4, y: pl.h * 0.4 });
 
 /* ---------- Halo: the petals open one by one, and the flower hangs from its necklace ---------- */
-export function HaloWorld({ onReady }: { onReady?: () => void }) {
+export function HaloWorld() {
   const paint = (pl: Player, s: number) => {
     const t = tall(pl), big = Math.min((pl.h * 0.7) / 900, (pl.w * 0.8) / 840), back = smooth(2.15, 3.35, s);
     // all six petals open before anything else happens. Then the camera steps back, to the whole necklace
@@ -23,7 +23,7 @@ export function HaloWorld({ onReady }: { onReady?: () => void }) {
     if (t) pl.clearTop(84);
   };
   return (
-    <World id="halo" name="Halo" say="Wear the first light. A jewelry film, from first petal to necklace." ink="#f3e6cf" seconds={4.2} way={2.6} onReady={onReady} share={{ size: [607, 836], over: 0.5, wide: 0.82, below: true }}
+    <World place={1} id="halo" name="Halo" say="Wear the first light. A jewelry film, from first petal to necklace." ink="#f3e6cf" seconds={4.2} way={2.6} share={{ size: [607, 836], over: 0.5, wide: 0.82, below: true }}
       clips={["halo/bloom", "halo/necklace"]} paint={paint}
       words={(tl, q) => {
         tl.fromTo(q(".fit"), { opacity: 0, scale: 1.2 }, { opacity: 1, scale: 1, duration: 0.9, ease: "power2.out" }, 2.5);
@@ -42,7 +42,7 @@ export function JblWorld() {
     pl.draw("jbl/turn", k, { box: [120, 540, 840, 1260], scale: t ? end.s : (pl.h * 0.8) / 1140, from: [534, 1190], to: [pl.w * (t ? 0.5 : lerp(0.5, 0.69, aside)), t ? end.y : pl.h * lerp(0.52, 0.5, aside)] });
   };
   return (
-    <World id="jbl" name="JBL Clip 5" say="Get hooked. A speaker that clips on, drops in water and keeps playing." ink="#1a0d06" seconds={4.2} way={2.2} share={{ size: [654, 1052], over: 0.42, wide: 0.8 }}
+    <World place={2} id="jbl" name="JBL Clip 5" say="Get hooked. A speaker that clips on, drops in water and keeps playing." ink="#1a0d06" seconds={4.2} way={2.2} share={{ size: [654, 1052], over: 0.42, wide: 0.8 }}
       clips={["jbl/turn"]} paint={paint}
       words={(tl, q) => {
         tl.to(q(".tint"), { backgroundColor: "#f3ede0", duration: 0.12 }, 0.52).to(q(".tint"), { backgroundColor: "#ff5a15", duration: 0.12 }, 1.72);
@@ -68,7 +68,7 @@ export function CoffeeWorld() {
     pl.draw("coffee/pair", part(s, 1.6, 3.2), { box: [0, 380, 1080, 1160], scale, from: [540, 960], to: [pl.w / 2, t ? lerp(pl.h * 0.5, end.y, down) : pl.h * lerp(0.5, 0.635, down)] });
   };
   return (
-    <World id="coffee" name="M's Coffee" say="Wake up wise. A packaging concept built around my own owl logo." ink="#f6e7d3" seconds={3.3} way={2.2} share={{ size: [672, 632], over: -0.3, wide: 0.86 }}
+    <World place={3} id="coffee" name="M's Coffee" say="Wake up wise. A packaging concept built around my own owl logo." ink="#f6e7d3" seconds={3.3} way={2.2} share={{ size: [672, 632], over: -0.3, wide: 0.86 }}
       clips={["coffee/turn", "coffee/pair"]} paint={paint}
       words={(tl, q) => {
         tl.fromTo(q(".glow"), { opacity: 0.35, scale: 0.8 }, { opacity: 1, scale: 1.15, duration: 2 }, 0);
@@ -90,7 +90,7 @@ export function InstaxWorld() {
     else pl.draw("instax/hey", part(s, 1.9, 4), place(lerp(1, 0.76, back)));
   };
   return (
-    <World id="instax" name="Instax Mini 13" say="A product film where the camera is the character." ink="#221445" seconds={4.1} way={2.2} share={{ size: [1115, 1319], over: 0.1, wide: 0.86 }}
+    <World place={4} id="instax" name="Instax Mini 13" say="A product film where the camera is the character." ink="#221445" seconds={4.1} way={2.2} share={{ size: [1115, 1319], over: 0.1, wide: 0.86 }}
       clips={["instax/wake", "instax/hey"]} paint={paint}
       words={(tl, q) => {
         tl.to(q(".tint"), { backgroundColor: "#fddf85", duration: 0.1 }, 1.9).to(q(".tint"), { backgroundColor: "#a99fe6", duration: 0.2 }, 2.8);
