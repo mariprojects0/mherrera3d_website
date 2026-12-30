@@ -4,6 +4,7 @@ import sizes from "./stills.json";
 import { works } from "./works";
 
 type Picture = { src: string; alt: string; w: number; h: number; full?: string };
+type Story = { more: (string | [string, string])[]; facts: [string, string][] };
 export type View = { key: string; title: string; text: string } & (
   | { image: Picture }
   | { video: { file: string; poster: string; sound?: boolean; w: number; h: number } }
@@ -11,8 +12,8 @@ export type View = { key: string; title: string; text: string } & (
   | { stills: [string, string][] }
   /** the product in layers: name of the part, how it was made in a few words, side of its name, and at what height of the part (0 top, 1 bottom) */
   | { parts: { alt: string; note: string; labels: [string, string, "left" | "right", number?][] } }
-  /** the long text, in big letters, with the facts under it */
-  | { story: { more: string[]; facts: [string, string][] } }
+  /** the long text, in big letters, with the facts under it. A paragraph can be a pair: the name it starts with, and the rest */
+  | { story: Story }
 );
 /** `tint` and `cover` are for the projects without colors of their own in globals.css: the ground of the page, and the picture beside the description (two of them stand side by side). `hero`: a picture without background for that same place, instead of the product in layers */
 export type Scene = { slug: string; name: string; line: string; views: View[]; seo?: string; tint?: string; cover?: string[]; hero?: string };
@@ -73,7 +74,7 @@ const work = (id: string) => works.find((w) => w.id === id)!;
 /** a picture made by scripts/make-pages.mjs, that opens in full size */
 const sheet = (slug: string, name: string, alt: string): Picture => { const [w, h] = (sizes as unknown as Record<string, Record<string, [number, number]>>)[slug][name], src = `/work/${slug}/${name}.webp`; return { src, alt, w, h, full: src }; };
 const clip = (file: string, poster: string, sound = false, w = 1920, h = 1080) => ({ file: `${file}.mp4`, poster: `/work/${poster}.webp`, sound, w, h });
-const say = (more: string[], ...facts: [string, string][]): View => ({ key: "description", title: "Description", text: "", story: { more, facts } });
+const say = (more: Story["more"], ...facts: Story["facts"]): View => ({ key: "description", title: "Description", text: "", story: { more, facts } });
 const detail = (stills: [string, string][]): View => ({ key: "concept", title: "3D concept & details", text: "", stills });
 const page = (slug: string, cover: string | string[], seo: string, views: View[]): Scene => ({ slug, name: work(slug).name, line: work(slug).line, tint: work(slug).tint, cover: [cover].flat().map((c) => `/work/${slug}/${c}.webp`), seo, views });
 const ROLE: [string, string] = ["My role", "Concept, 3D modeling, texturing, lighting, animation, compositing"];
@@ -161,13 +162,18 @@ const before: Scene[] = [
     detail([["wide", "The whole island"], ["cabin", "The cabin"], ["grass", "The hull and the grass"]]),
     say(["This environment was created to represent the life of a castaway pirate, slowly losing his mind and very, very hopeless of being found."], ["Made with", "Blender, Maya, Substance Painter, After Effects, Marmoset Toolbag"]),
   ]),
-  page("experiments", "still-cubes", "Animation and material experiments in Blender and After Effects by 3D motion designer Mariana Herrera Tovar.", [
-    { key: "cubes", title: "Cubes", text: "", video: clip("experiments-cubes", "experiments/clip-cubes", true) },
+  page("experiments", "still-scifi", "Animation and material experiments in Blender and After Effects by 3D motion designer Mariana Herrera Tovar.", [
+    { key: "two-materials", title: "Two materials", text: "", video: clip("experiments-scifi", "experiments/clip-scifi", true, 1920, 1070) }, // the film is 1090 high, with a thin black edge that this leaves out
     { key: "glass", title: "Glass balls", text: "", video: clip("experiments-glass", "experiments/clip-glass", true) },
-    { key: "scifi", title: "Sci-fi balls", text: "", video: clip("experiments-scifi", "experiments/clip-scifi", true, 1920, 1090) },
-    detail([["cubes", "Cubes"], ["glass", "Glass"], ["scifi", "Two materials"]]),
-    say(["Testing and experimenting with multiple animations and materials."], ["Type", "Exploration"], ["Made with", "Blender, After Effects"]),
-    { key: "viewport", title: "Viewport", text: "", stills: [["grey-cubes", "Cubes"], ["grey-glass", "Glass balls"], ["grey-scifi", "Sci-fi balls"]] },
+    { key: "cubes", title: "Cubes", text: "", video: clip("experiments-cubes", "experiments/clip-cubes", true) },
+    detail([["scifi", "Two materials"], ["glass", "Glass"], ["cubes", "Cubes"]]),
+    say([
+      "Three small tests about how a material moves.",
+      ["Two materials", "a glossy shell whose openings keep moving, with violet spheres underneath."],
+      ["Glass balls", "clear glass that drifts, melts together when it touches, and splits the light into color."],
+      ["Cubes", "a flight between a floor and a ceiling of metal cubes that rise and sink."],
+    ], ["Type", "Exploration"], ["Made with", "Blender, After Effects"]),
+    { key: "viewport", title: "Viewport", text: "", stills: [["grey-scifi", "Two materials"], ["grey-glass", "Glass balls"], ["grey-cubes", "Cubes"]] },
   ]),
 ];
 

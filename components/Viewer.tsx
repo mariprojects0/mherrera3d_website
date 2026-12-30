@@ -21,7 +21,7 @@ function Screen({ scene: { slug, name, line, cover, hero }, view, on }: { scene:
   if ("story" in view) return (
     <article className="story">
       <header className={cover?.[1] && "pair"}>{cover || hero ? (cover ?? [hero!]).map((c) => <img key={c} src={c} alt="" className={hero || c.includes("/cover-") ? "all" : undefined} />) : <Whole slug={slug} />}<h2 style={{ "--word": longest(line) } as React.CSSProperties}>{line}</h2></header>
-      <div>{view.story.more.map((p) => <p key={p}>{p}</p>)}</div>
+      <div>{view.story.more.map((p) => typeof p === "string" ? <p key={p}>{p}</p> : <p key={p[0]}><b>{p[0]}:</b> {p[1]}</p>)}</div>
       <dl>{view.story.facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
     </article>
   );

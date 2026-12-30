@@ -14,14 +14,18 @@ const OUT = new URL('../public/work/', import.meta.url).pathname;
 const only = process.argv.slice(2), want = (g) => !only.length || only.includes(g);
 sharp.concurrency(3);
 
-/** One picture. crop is [x, y, w, h] as fractions. A transparent original is laid on `bg`. */
-async function pic(name, src, { w, h, q = 80, crop, bg, fit = 'cover', pad = 0, trim } = {}) {
+/** One picture. crop is [x, y, w, h] as fractions. A transparent original is laid on `bg`. grow: a wide picture gets more of its own background above and below, so nothing is cut at the sides. */
+async function pic(name, src, { w, h, q = 80, crop, bg, fit = 'cover', pad = 0, trim, grow } = {}) {
   if (!fs.existsSync(src)) return console.log('missing', src);
   let im = sharp(src, { limitInputPixels: false }).rotate();
   if (trim) im = sharp(await im.trim().toBuffer(), { limitInputPixels: false });
   if (crop) {
     const m = await im.metadata();
     im = sharp(await im.extract({ left: Math.round(crop[0] * m.width), top: Math.round(crop[1] * m.height), width: Math.round(crop[2] * m.width), height: Math.round(crop[3] * m.height) }).toBuffer());
+  }
+  if (grow) {
+    const { data, info } = await im.toBuffer({ resolveWithObject: true }), more = Math.max(0, Math.round(((info.width * h) / w - info.height) / 2));
+    im = sharp(await sharp(data).extend({ top: more, bottom: more, extendWith: 'mirror' }).toBuffer());
   }
   const none = { r: 0, g: 0, b: 0, alpha: 0 };
   im = sharp(await im.resize({ width: w - pad * 2, height: h && h - pad * 2, fit, background: none, withoutEnlargement: !h }).png({ compressionLevel: 1 }).toBuffer());
@@ -49,10 +53,10 @@ if (want('cards')) await all([
   card('chance', `${M}/Chanel/60fps/Render/scene2_16x9_60fps/scene2_0270.png`),
   card('coffee', `${M}/Owl_Coffee/60fps/Render/OWL_row_16x9_60fps/OWL_row_16x9_60fps_0408.png`),
   card('coronel', `${M}/El_Coronel/60fps/Render/CORONEL_title_60fps/CORONEL_title_60fps_0339.png`),
-  card('filomena', `${M}/Filomena/60fps/Render/FILOMENA_cake_16x9_60fps/FILOMENA_cake_16x9_60fps_0437.png`),
+  card('filomena', `${M}/Filomena/60fps/Render/FILOMENA_film_60fps/FILOMENA_film_60fps_0292.png`, '#000', [0, 0.07, 1, 2 / 3]),
   card('northface', `${HERE}northface.png`, '#000', [0, 0.18, 1, 0.64]),
   card('logos', `${HERE}logos.png`),
-  card('experiments', `${HERE}experiments.png`),
+  card('experiments', `${HERE}pages/clip-scifi.png`, '#000', [0, 0.01, 1, 0.98], { grow: true }), // the frame has a thin black edge
 ]).then(() => all([
   card('ginos', `${GINOS}/bags/pngs/bagset1.png`, '#fdf6e0'),
   tiles('masxmenos', 1620, 1080, '#46758a', [[235, 372, 340], [640, 345, 340], [1045, 362, 340]]),

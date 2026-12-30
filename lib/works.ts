@@ -25,7 +25,7 @@ export const works: Work[] = [
   { id: "vintage", name: "Vintage Scene", line: "For music lovers", kind: "3D Art", href: "/work/vintage/", tint: "#3d2a16" },
   { id: "logos", name: "Logo Animations", line: "Xbox and Lockheed Martin", kind: "Motion", href: "/work/logos/", tint: "#10261a" },
   { id: "island", name: "Deserted Island", line: "Loneliness and madness", kind: "3D Art", href: "/work/island/", tint: "#12313a" },
-  { id: "experiments", name: "Experiments", line: "Animations and materials", kind: "Motion", href: "/work/experiments/", tint: "#26262b" },
+  { id: "experiments", name: "Experiments", line: "Glass, metal and a shell that moves", kind: "Motion", href: "/work/experiments/", tint: "#26262b" },
 ];
 
 export const kinds: Kind[] = ["Motion", "3D Art", "Branding"];
