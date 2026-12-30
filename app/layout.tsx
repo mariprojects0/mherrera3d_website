@@ -15,6 +15,8 @@ const mono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "600"], variabl
 const cormorant = Cormorant({ subsets: ["latin"], weight: ["500", "600"], variable: "--cormorant" });
 
 export const metadata: Metadata = {
+  // tells Google which address is the real one: the site also answers at www and at workers.dev
+  metadataBase: new URL("https://marianaherreratovar.com"), alternates: { canonical: "./" },
   title: { default: "Mariana Herrera Tovar | 3D Artist & Motion Designer", template: "%s | Mariana Herrera Tovar" },
   description: "3D product animation and title sequences by Mariana Herrera Tovar, a 3D motion designer from Colombia based in Atlanta.",
   icons: { icon: "/logo/mark.svg" },
