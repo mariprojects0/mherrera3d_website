@@ -3,8 +3,8 @@ import { Film, openLine, type Key } from "./films";
 export type { Key };
 
 const VERTEX = `attribute vec2 p; uniform vec4 box; varying vec2 v; void main() { v = p; gl_Position = vec4(box.xy + p * box.zw, 0., 1.); }`;
-// the left half of the film is the picture over black, the right one its transparency. \`soft\` fades the top of a picture, \`menu\` the top of the screen
-const FRAGMENT = `precision highp float; varying vec2 v; uniform sampler2D t; uniform vec3 half_, soft; uniform float alpha, menu, high;
+// the left half of the film is the picture over black, the right one its transparency. \`menu\` fades the top of the screen
+const FRAGMENT = `precision highp float; varying vec2 v; uniform sampler2D t; uniform vec3 half_; uniform float alpha, menu, high;
 void main() {
   vec4 c = texture2D(t, v);
   if (half_.x > 0.) {
@@ -12,7 +12,7 @@ void main() {
     c = vec4(min(texture2D(t, vec2(x, v.y)).rgb, a), a);
   }
   float y = (high - gl_FragCoord.y) / max(menu, 1.), out_ = y > 1. ? 0. : y > .55 ? mix(.7, 0., (y - .55) / .45) : mix(.85, .7, y / .55);
-  gl_FragColor = c * alpha * mix(1., smoothstep(soft.x, soft.y, v.y), soft.z) * (1. - out_ * step(1., menu));
+  gl_FragColor = c * alpha * (1. - out_ * step(1., menu));
 }`;
 
 export type Place = {
@@ -24,8 +24,6 @@ export type Place = {
   from: [number, number];
   to: [number, number];
   alpha?: number;
-  /** the picture vanishes between these two heights of the scene, and how much of that is on (0 to 1) */
-  soft?: [number, number, number];
 };
 
 /** Where the product rests on an upright screen: its scale, and the y of its top. */
@@ -58,16 +56,16 @@ export class Player {
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW);
     const p = gl.getAttribLocation(program, "p"); gl.enableVertexAttribArray(p); gl.vertexAttribPointer(p, 2, gl.FLOAT, false, 0, 0);
-    for (const n of ["box", "half_", "soft", "alpha", "menu", "high"]) this.at[n] = gl.getUniformLocation(program, n);
+    for (const n of ["box", "half_", "alpha", "menu", "high"]) this.at[n] = gl.getUniformLocation(program, n);
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   }
   load() { for (const f of this.films.values()) f.load(); }
   /** How soon its project is needed: 0 is the one on the screen, whose films go first. */
   turn(rank: number) { for (const f of this.films.values()) f.rank = rank; }
-  /** Resolves when there is enough to start. */
+  /** Resolves when there is enough to start and not stop. */
   ready() { this.load(); openLine(); return [...this.films.values()][0].until(); }
-  /** The story got to a picture that has not arrived. Resolves when half a second more is here. */
-  late(id: Key, i: number) { const f = this.films.get(id)!; return f.late(i) ? f.until(Math.round(i) + 30) : null; }
+  /** The story got to a picture that has not arrived. Resolves when it can go on. */
+  late(id: Key, i: number) { const f = this.films.get(id)!; return f.late(i) ? f.until(Math.round(i)) : null; }
   /** This browser can't open the films: only the end of the story can be shown. */
   get plain() { return [...this.films.values()].some((f) => f.plain); }
   /** The story is over: whatever is not on the screen rests. */
@@ -96,11 +94,10 @@ export class Player {
     if (!gl) return;
     this.drawn.add(f);
     if (!f.picture(i, gl)) return;
-    const { box: [x, y, w, h], scale: s, from, to, alpha = 1, soft } = typeof place === "function" ? place(f.plain ? i : Math.max(0, f.shown)) : place;
+    const { box: [x, y, w, h], scale: s, from, to, alpha = 1 } = typeof place === "function" ? place(f.plain ? i : Math.max(0, f.shown)) : place;
     gl.bindTexture(gl.TEXTURE_2D, f.texture);
     gl.uniform4f(at.box, (2 * (to[0] + (x - from[0]) * s)) / this.w - 1, 1 - (2 * (to[1] + (y - from[1]) * s)) / this.h, (2 * w * s) / this.w, (-2 * h * s) / this.h);
     gl.uniform3f(at.half_, ...f.layout);
-    gl.uniform3f(at.soft, ...(soft ? [(soft[0] - y) / h, (soft[1] - y) / h, soft[2]] as const : [0, 1, 0] as const));
     gl.uniform1f(at.alpha, alpha); gl.uniform1f(at.menu, this.top * this.dpr); gl.uniform1f(at.high, this.canvas.height);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }

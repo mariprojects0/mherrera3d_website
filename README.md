@@ -42,7 +42,7 @@ python3 scripts/serve.py   # shows "out" at http://localhost:4190
 
 `pnpm films` turns transparent PNG renders into small films in `public/seq`, 60 pictures per second, one for computers and one for phones. Blender's own encoder makes them (`blender/film.py`). A film can't keep a transparent background, so each one has two halves: the picture, and its transparency in grey. `lib/films.ts` downloads them and takes their pictures out one by one, and `lib/player.ts` puts the halves together and paints them. Only the project on the screen and the next one are downloaded. The few browsers that can't open the films show the last picture (`end.webp`).
 
-Halo joins two renders in one camera move: `components/worlds.tsx` keeps the flower the same size in both while one gives way to the other. If either render changes, measure the flower again (`FLOWER`).
+Halo is one take made of two renders: the petals of the film, and `blender/halo.py`, which goes on from its last picture with the camera stepping back to the whole necklace. The numbers at the top of `HaloWorld`, in `components/worlds.tsx`, say how big the flower is in them.
 
 The home page is a deck: the screens lie one over the other and stay still, and the scroll only says which one is on top (`lib/deck.ts`). When it passes a mark, the wings bring the next project by themselves (`lib/flight.ts`), and its story plays every time someone comes down to it. The shape of the wings is drawn once and then only moved, which is light for a phone.
 

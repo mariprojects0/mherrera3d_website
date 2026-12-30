@@ -10,7 +10,7 @@ import { Wings } from "./Wings";
 /** `size`: width and height of the product at the end of its clip, in scene px. `over`: how much of the name it covers. `wide`: the most it may take of the screen's width.
  *  `below`: the name goes under the product instead of over it. */
 type Share = { size: [number, number]; over: number; wide: number; below?: boolean };
-const PATIENCE = 2.5; //  the most it waits for its film, in seconds
+const PATIENCE = 5; //  the most it waits for its film, in seconds
 const MENU = 74, GAP = 14; // px kept free for the menu, and between the product and the text
 
 export type WorldProps = {
@@ -46,16 +46,17 @@ export function World({ place, id, name, say, ink, seconds, clips, paint, needs,
     const player = new Player(canvas.current!, clips);
     const at = { s: 0 };
     let visit = 0, timer: ReturnType<typeof setTimeout>, slow = false;
-    const patience = () => new Promise<void>((r) => setTimeout(() => { slow = true; r(); }, PATIENCE * 1000));
+    /** Waits for the film, but not forever. Says if it got tired of waiting. */
+    const patient = (film: Promise<void>) => Promise.race([film.then(() => false), new Promise<boolean>((r) => setTimeout(() => r(true), PATIENCE * 1000))]);
     player.onPaint(() => paint(player, at.s));
 
     const ctx = gsap.context((self) => {
       const tl = gsap.timeline({ paused: true, defaults: { ease: "none" }, onComplete: () => player.over() });
       tl.to(at, { s: seconds, duration: seconds, onUpdate: () => {
         player.redraw();
-        // a slow connection: the story waits a moment instead of skipping pictures, unless it has waited too long already
+        // a slow connection: the story waits instead of skipping pictures, unless it got tired of waiting
         const late = !slow && !tl.paused() && player.late(...needs(at.s)), mine = visit;
-        if (late) { tl.pause(); Promise.race([late, patience()]).then(() => { if (mine === visit) tl.play(); }); }
+        if (late) { tl.pause(); patient(late).then((tired) => { if (mine === visit) { slow = tired; tl.play(); } }); }
       } }, 0);
       const q = self!.selector as (s: string) => Element[];
       words(tl, q);
@@ -68,7 +69,7 @@ export function World({ place, id, name, say, ink, seconds, clips, paint, needs,
         // the story starts when the wings are about to leave, if there are enough pictures
         arrive: (wait) => {
           const mine = ++visit;
-          Promise.all([new Promise((r) => { timer = setTimeout(r, wait); }), Promise.race([player.ready(), patience()])]).then(() => { if (mine !== visit) return; if (player.plain) tl.progress(1); else tl.play(); });
+          Promise.all([new Promise((r) => { timer = setTimeout(r, wait); }), patient(player.ready())]).then(() => { if (mine !== visit) return; if (player.plain) tl.progress(1); else tl.play(); });
         },
         // whoever comes back up from below finds it finished, and so does whoever lands further down the page
         finish: () => { visit++; tl.progress(1); },

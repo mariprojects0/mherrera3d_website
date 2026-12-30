@@ -1,14 +1,13 @@
 // The small films of the home page (scripts/make-films.mjs): how they arrive, and how their pictures come out one by one, exactly when the story asks for them.
 import { film, last } from "./files";
 
-export type Key = "halo/bloom" | "halo/necklace" | "jbl/turn" | "coffee/turn" | "coffee/pair" | "instax/hey";
+export type Key = "halo/story" | "jbl/turn" | "coffee/turn" | "coffee/pair" | "instax/hey";
 type Head = { w: number; h: number; gap: number; codec: string; avcc: string; keys: number[]; sizes: number[] };
 
 const AHEAD = 4; //  pictures taken out before they are needed
-const START = 0.6; // share of a film that must be here before its story starts
 const RUN = 1e9; //   every new run of a film marks its pictures, so the ones of the run before are told apart
 
-// Every film waits in one line: first the ones of the project on the screen, then the ones of the next. The others are not asked for until their turn comes.
+// Every film waits in one line, one at a time: first the ones of the project on the screen, then the ones of the next. The others are not asked for until their turn comes.
 // The line stays closed until the logo of the entrance is there, so nothing slows it down.
 const line: Film[] = [], coming = new Map<Film, AbortController>();
 let open = false;
@@ -17,7 +16,7 @@ export const openLine = () => { open = true; next(); };
 export const closeLine = () => { open = false; for (const stop of coming.values()) stop.abort(); };
 const next = () => {
   line.sort((a, b) => a.rank - b.rank);
-  while (open && line.length && (coming.size < 2 || line[0].rank === 0)) {
+  while (open && line.length && [...coming.keys()].every((f) => line[0].rank < f.rank)) {
     const f = line.shift()!, stop = new AbortController();
     coming.set(f, stop);
     f.fetch(stop.signal).then((done) => { coming.delete(f); if (!done && !f.gone) line.push(f); next(); });
@@ -36,14 +35,16 @@ export class Film {
   private asked = false;
   private head?: Head;
   private able = false; // the browser said it can open it
+  private over = false; // it will not come, or the browser can't open it: nobody has to wait for it
   private from: number[] = []; // where each picture starts in the file
   private bytes = new Uint8Array(0);
   private got = 0;
+  private since = 0; private before = 0; // when it began to arrive, and with how much
   private decoder?: VideoDecoder;
   private out = new Map<number, VideoFrame>();
   private run = 0; private fed = 0; private want = 0; private failed = 0; private back = false;
   private last = -1; private pace = 1; private hold = 1; private held = 0;
-  private waiting: { until: number; go: () => void }[] = [];
+  private waiting: { from: number; go: () => void }[] = [];
   constructor(public id: Key, public set: "d" | "m", private changed: () => void) {}
 
   load() { if (!this.asked) { this.asked = true; line.push(this); next(); } }
@@ -65,7 +66,7 @@ export class Film {
           this.head = JSON.parse(new TextDecoder().decode(all.subarray(4, long))) as Head;
           this.from = [0]; for (const s of this.head.sizes) this.from.push(this.from.at(-1)! + s);
           this.bytes = new Uint8Array(this.from.at(-1)!);
-          this.got = 0; this.add(all.subarray(long));
+          this.got = 0; this.since = performance.now(); this.before = n - long; this.add(all.subarray(long));
           if (!(await this.opens())) return this.giveUp();
           this.able = true; this.changed();
         } else this.add(value);
@@ -81,14 +82,20 @@ export class Film {
   }
   private add(part: Uint8Array) {
     this.bytes.set(part, this.got); this.got += part.length;
-    this.waiting = this.waiting.filter((w) => { const yes = this.has(w.until); if (yes) w.go(); return !yes; });
+    this.waiting = this.waiting.filter((w) => { const yes = this.enough(w.from); if (yes) w.go(); return !yes; });
     this.feed(); this.changed();
   }
   private get count() { return this.head?.sizes.length ?? 0; }
-  private has(i: number) { return !!this.plain || (!!this.head && this.from[Math.min(i, this.count - 1) + 1] <= this.got); }
-  /** Resolves when picture i has arrived. Without i, when there is enough to start. */
-  until(i?: number) { return new Promise<void>((go) => { const w = { get until() { return i ?? self.start; }, go }, self = this; if (this.has(w.until)) go(); else this.waiting.push(w); }); }
-  private get start() { const enough = this.bytes.length * START; return this.head ? this.from.findIndex((at) => at >= enough) : 0; }
+  private has(i: number) { return this.over || (!!this.head && this.from[Math.min(i, this.count - 1) + 1] <= this.got); }
+  /** Can the story go on from picture i to the end without stopping? It looks at how fast the rest is coming. */
+  private enough(i: number) {
+    if (this.over) return true;
+    if (!this.head || !this.has(i)) return false;
+    const left = this.bytes.length - this.got, time = performance.now() - this.since;
+    return !left || (time > 200 && left / ((this.got - this.before) / time) < ((this.count - i) / 60) * 1000 * 0.8);
+  }
+  /** Resolves when the story can go on from picture i. */
+  until(i = 0) { return new Promise<void>((go) => { if (this.enough(i)) go(); else this.waiting.push({ from: i, go }); }); }
   /** Is this picture still on its way? */
   late(i: number) { return !this.has(Math.round(i)); }
 
@@ -98,7 +105,7 @@ export class Film {
   }
   private async opens() { try { return (await VideoDecoder.isConfigSupported(this.config())).supported; } catch { return false; } }
   private async giveUp() {
-    this.able = false; this.rest();
+    this.able = false; this.over = true; this.rest();
     try { this.plain = await createImageBitmap(await (await fetch(last(this.id))).blob()); this.shown = -1; } catch {}
     this.waiting.forEach((w) => w.go()); this.waiting = [];
     this.changed();
