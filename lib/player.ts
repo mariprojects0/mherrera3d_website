@@ -9,15 +9,17 @@ const NEAR = 10;
 // Every file waits in one line: first the ones of the project on the screen, then half of the frames of the others, in the order of the page, and the rest at the end.
 // The line stays closed until the logo of the entrance is there, so nothing slows it down.
 type Job = { clip: Clip; i: number; turn: number };
-const line: Job[] = [];
-let busy = 0, open = false;
+const line: Job[] = [], flying = new Map<Job, AbortController>();
+let open = false;
 export const openLine = () => { open = true; pump(); };
+/** The visitor is leaving: what is on its way stops and goes back to the line, so the next page does not wait behind it. */
+export const closeLine = () => { open = false; for (const stop of flying.values()) stop.abort(); };
 const pump = () => {
   const turn = (j: Job) => j.turn - (j.clip.front ? 1e6 : 0);
-  while (open && busy < 8 && line.length) {
-    const [{ clip, i }] = line.splice(line.reduce((m, j, k) => (turn(j) < turn(line[m]) ? k : m), 0), 1);
-    busy++;
-    clip.fetch(i).finally(() => { busy--; pump(); });
+  while (open && flying.size < 8 && line.length) {
+    const [job] = line.splice(line.reduce((m, j, k) => (turn(j) < turn(line[m]) ? k : m), 0), 1), stop = new AbortController();
+    flying.set(job, stop);
+    job.clip.fetch(job.i, stop.signal).then((done) => { flying.delete(job); if (!done && !job.clip.gone) line.push(job); pump(); });
   }
 };
 
@@ -29,7 +31,7 @@ class Clip {
   front = false;
   near = NEAR;
   private got = 0;
-  private stop = new AbortController();
+  gone = false;
   private seen: () => void = () => {};
   private enough: () => void = () => {};
   /** something to show */
@@ -47,15 +49,19 @@ class Clip {
     });
     pump();
   }
-  async fetch(i: number) {
+  /** Says if it is over with this file: a file that was stopped has to come again. */
+  async fetch(i: number, signal: AbortSignal) {
     try {
-      const r = await fetch(`/seq/${this.id}/${this.set}/${String(i).padStart(3, "0")}.webp`, { signal: this.stop.signal });
-      if (r.ok) this.blobs[i] = await r.blob();
-      if (!this.stop.signal.aborted) this.changed();
-    } catch {}
+      const r = await fetch(`/seq/${this.id}/${this.set}/${String(i).padStart(3, "0")}.webp`, { signal, priority: "low" });
+      const blob = r.ok ? await r.blob() : undefined;
+      if (this.gone) return true;
+      this.blobs[i] = blob;
+      this.changed();
+    } catch { if (signal.aborted) return false; }
     this.got++;
     if (this.got === Math.ceil(this.count / 8)) this.seen();
     if (this.got === Math.ceil(this.count / 4)) this.enough();
+    return true;
   }
   /** Best decoded frame for position i, while the exact one is being decoded. */
   at(i: number) {
@@ -75,11 +81,11 @@ class Clip {
     const blob = this.blobs[k];
     if (!blob || this.bitmaps.has(k) || this.pending.has(k)) return;
     this.pending.add(k);
-    createImageBitmap(blob).then((b) => { if (this.stop.signal.aborted) return b.close(); this.bitmaps.set(k, b); this.changed(); }, () => {}).finally(() => this.pending.delete(k));
+    createImageBitmap(blob).then((b) => { if (this.gone) return b.close(); this.bitmaps.set(k, b); this.changed(); }, () => {}).finally(() => this.pending.delete(k));
   }
   rest() { for (const b of this.bitmaps.values()) b.close(); this.bitmaps.clear(); }
   /** The visitor went to another page: stop downloading and free everything. */
-  end() { this.stop.abort(); for (let k = line.length; k--; ) if (line[k].clip === this) line.splice(k, 1); this.rest(); this.blobs = []; }
+  end() { this.gone = true; for (const [job, stop] of flying) if (job.clip === this) stop.abort(); for (let k = line.length; k--; ) if (line[k].clip === this) line.splice(k, 1); this.rest(); this.blobs = []; }
 }
 
 export type Place = {

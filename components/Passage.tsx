@@ -3,6 +3,7 @@
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
+import { closeLine } from "@/lib/player";
 import { stroke, wingHeight, wings } from "@/lib/wipe";
 import { ground } from "@/lib/works";
 
@@ -33,6 +34,7 @@ export function Passage() {
       if (trip.current) return;
       const to = a.pathname + a.hash;
       document.documentElement.dataset.to = to;
+      closeLine();
       if (matchMedia("(prefers-reduced-motion: reduce)").matches) { router.push(to); return; }
       const menu = !!a.closest("dialog"), mine = (trip.current = { menu }), s = { k: 0 };
       router.prefetch(to);

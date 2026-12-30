@@ -28,9 +28,8 @@ export default function Layout({ children }: { children: ReactNode }) {
     <html lang="en" className={`${syne.variable} ${sans.variable} ${nunito.variable} ${cormorant.variable} ${anton.variable} ${fraunces.variable} ${mono.variable}`}>
       <head><script dangerouslySetInnerHTML={{ __html: `(${retry})()` }} /></head>
       <body>
+        {/* Cloudflare Web Analytics counts the visits: it adds its own script to every page of the domain */}
         {children}<Passage />
-        {/* Cloudflare Web Analytics: counts the visits. The token is public */}
-        <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "e14e1bbdaee043d08f67e9e38ea46df3"}' />
       </body>
     </html>
   );
