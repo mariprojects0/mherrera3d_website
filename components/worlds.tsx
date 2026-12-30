@@ -13,8 +13,8 @@ const rest = (pl: Player, y: number, at: number) => (pl.spot ? { s: pl.spot.s, y
 const at = (s: number, start: number, first = 0, last = Infinity) => Math.min(last, first + Math.max(0, s - start) * 60);
 
 /* ---------- Halo: the petals open one by one, and in the same take the camera steps back until the whole necklace is in view ---------- */
-// Pictures of the petals, and of the camera stepping back (blender/halo.py). Height of the flower in the render before and after, its middle, and the top of the necklace at the end.
-const OPEN = 108, BACK = 126, FLOWER = [903, 169], MIDDLE = [684, 1057], TOP = 223;
+// Pictures of the petals, and of the camera stepping back (blender/halo.py). Height of the flower in the render before and after, its middle, and the top and bottom of the necklace at the end.
+const OPEN = 108, BACK = 126, FLOWER = [903, 169], MIDDLE = [684, 1057], TOP = 223, BOTTOM = 1141;
 export function HaloWorld() {
   const PULL = 0.15 + OPEN / 60; //  the camera begins to move
   const paint = (pl: Player, s: number) => {
@@ -28,7 +28,7 @@ export function HaloWorld() {
     });
   };
   return (
-    <World place={1} id="halo" name="Halo" say="Wear the first light. A jewelry film, from first petal to necklace." ink="#f3e6cf" seconds={PULL + BACK / 60 + 0.2} way={PULL + 0.9} share={{ size: [596, MIDDLE[1] - TOP], over: 0.5, wide: 0.82, below: true }}
+    <World place={1} id="halo" name="Halo" say="Wear the first light. A jewelry film, from first petal to necklace." ink="#f3e6cf" seconds={PULL + BACK / 60 + 0.2} way={PULL + 0.9} share={{ size: [596, BOTTOM - TOP], over: 1, wide: 0.82, behind: 0.45 }}
       clips={["halo/story"]} paint={paint} needs={(s) => ["halo/story", at(s, 0.15)]}
       words={(tl, q) => {
         tl.fromTo(q(".fit"), { opacity: 0, scale: 1.2 }, { opacity: 1, scale: 1, duration: 1.1, ease: "power2.out" }, PULL + 0.9);

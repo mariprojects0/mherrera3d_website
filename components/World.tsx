@@ -8,8 +8,8 @@ import { Player, type Key } from "@/lib/player";
 import { Wings } from "./Wings";
 
 /** `size`: width and height of the product at the end of its clip, in scene px. `over`: how much of the name it covers. `wide`: the most it may take of the screen's width.
- *  `below`: the name goes under the product instead of over it. */
-type Share = { size: [number, number]; over: number; wide: number; below?: boolean };
+ *  `behind`: the name goes behind the product, with its middle at this share of the product's height. */
+type Share = { size: [number, number]; over: number; wide: number; behind?: number };
 const PATIENCE = 5; //  the most it waits for its film, in seconds
 const MENU = 74, GAP = 14; // px kept free for the menu, and between the product and the text
 
@@ -84,13 +84,13 @@ export function World({ place, id, name, say, ink, seconds, clips, paint, needs,
     // on upright screens the name and the product end up between the menu and the text, whatever the size of the phone
     const stage = box.querySelector<HTMLElement>(".stage")!, tag = box.querySelector<HTMLElement>(".tag")!, word = box.querySelector<HTMLElement>(".fit span")!;
     const settle = () => {
-      const w = stage.clientWidth, name = word.offsetHeight, room = tag.offsetTop - GAP - MENU, { size, over, wide, below } = share;
+      const w = stage.clientWidth, name = word.offsetHeight, room = tag.offsetTop - GAP - MENU, { size, over, wide, behind } = share;
       const [a, b] = [...box.querySelectorAll<HTMLElement>(".fit span")];
       player.gap = b && a.offsetTop === b.offsetTop ? (a.offsetLeft + a.offsetWidth + b.offsetLeft) / 2 + a.parentElement!.offsetLeft : null;
       if (w >= stage.clientHeight || !name) { stage.style.removeProperty("--name"); player.spot = null; player.redraw(); return; }
-      const free = name * (1 - over), s = Math.min((wide * w) / size[0], (room - free) / size[1]), top = MENU + (room - free - size[1] * s) * 0.45;
-      stage.style.setProperty("--name", `${below ? top + size[1] * s - name * over : top}px`);
-      player.spot = { s, y: below ? top : top + free };
+      const free = behind ? 0 : name * (1 - over), s = Math.min((wide * w) / size[0], (room - free) / size[1]), top = MENU + (room - free - size[1] * s) * 0.45;
+      stage.style.setProperty("--name", `${behind ? top + size[1] * s * behind - name / 2 : top}px`);
+      player.spot = { s, y: top + free };
       player.redraw();
     };
     const fits = new ResizeObserver(settle);
