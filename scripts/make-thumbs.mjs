@@ -71,7 +71,7 @@ if (want('cards')) await all([
 const board = (group, src, more) => pic(`${group}/storyboard`, src, { w: 2200, q: 82, ...more });
 if (want('halo')) await all([
   pic('halo/01-pendant', `${M}/Halo/Website/Stills/JPG/halo-01-pendant.jpg`, { w: 1080 }),
-  board('halo', `${M}/Halo/Website/halo-storyboard.png`),
+  board('halo', `${HERE}halo-storyboard.png`),
   pic('halo/viewport', `${HERE}poster-halo-viewport.png`, { w: 1080 }),
 ]);
 if (want('instax')) await all([
