@@ -7,7 +7,7 @@
     "dev": "next dev",
     "build": "next build",
     "deploy": "wrangler deploy",
-    "sequences": "node scripts/make-sequences.mjs",
+    "films": "node scripts/make-films.mjs",
     "thumbs": "node scripts/make-thumbs.mjs",
     "pages": "node scripts/make-pages.mjs",
     "share": "node scripts/make-share.mjs"

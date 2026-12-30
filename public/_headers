@@ -3,7 +3,7 @@
   ! Cache-Control
   Cache-Control: public, max-age=31536000, immutable
 
-# The pictures of the home page and the logo carry a mark that changes with them (lib/files.ts)
+# The films of the home page and the logo carry a mark that changes with them (lib/files.ts)
 /seq/*
   ! Cache-Control
   Cache-Control: public, max-age=2592000

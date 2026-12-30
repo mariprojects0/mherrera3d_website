@@ -3,7 +3,7 @@ import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import Lenis from "lenis";
-import { openLine } from "@/lib/player";
+import { openLine } from "@/lib/films";
 import { Deck, DeckContext, deckLength, deckPlace } from "@/lib/deck";
 import { CoffeeWorld, HaloWorld, InstaxWorld, JblWorld } from "./worlds";
 import { About } from "./About";

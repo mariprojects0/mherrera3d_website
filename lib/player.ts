@@ -1,92 +1,22 @@
-// Plays WebP sequences on a canvas. Whoever uses it says which moment to paint.
-// Files load coarse first (every 8th frame), so there is always something to show,
-// and only the frames near the current one are kept decoded, so phones do not run out of memory.
-import { frame } from "./files";
-import sequences from "./sequences.json";
+// Paints the films of one project on its canvas, with the graphics card. Whoever uses it says which picture goes where at each moment of the story.
+import { Film, openLine, type Key } from "./films";
+export type { Key };
 
-export type Key = keyof typeof sequences;
-const NEAR = 10;
-
-// Every file waits in one line: first the ones of the project on the screen, then the ones of the next. The others are not asked for until their turn comes.
-// The line stays closed until the logo of the entrance is there, so nothing slows it down.
-type Job = { clip: Clip; i: number; turn: number };
-const line: Job[] = [], flying = new Map<Job, AbortController>();
-let open = false;
-export const openLine = () => { open = true; pump(); };
-/** The visitor is leaving: what is on its way stops and goes back to the line, so the next page does not wait behind it. */
-export const closeLine = () => { open = false; for (const stop of flying.values()) stop.abort(); };
-const pump = () => {
-  const turn = (j: Job) => j.clip.rank * 1e6 + j.turn;
-  while (open && flying.size < 8 && line.length) {
-    const [job] = line.splice(line.reduce((m, j, k) => (turn(j) < turn(line[m]) ? k : m), 0), 1), stop = new AbortController();
-    flying.set(job, stop);
-    job.clip.fetch(job.i, stop.signal).then((done) => { flying.delete(job); if (!done && !job.clip.gone) line.push(job); pump(); });
+const VERTEX = `attribute vec2 p; uniform vec4 box; varying vec2 v; void main() { v = p; gl_Position = vec4(box.xy + p * box.zw, 0., 1.); }`;
+// the left half of the film is the picture over black, the right one its transparency. \`soft\` fades the top of a picture, \`menu\` the top of the screen
+const FRAGMENT = `precision highp float; varying vec2 v; uniform sampler2D t; uniform vec3 half_, soft; uniform float alpha, menu, high;
+void main() {
+  vec4 c = texture2D(t, v);
+  if (half_.x > 0.) {
+    float x = clamp(v.x * half_.x, half_.z, half_.x - half_.z), a = clamp((texture2D(t, vec2(half_.y + x, v.y)).g - .012) * 1.025, 0., 1.);
+    c = vec4(min(texture2D(t, vec2(x, v.y)).rgb, a), a);
   }
-};
-
-class Clip {
-  count: number;
-  blobs: (Blob | undefined)[] = [];
-  bitmaps = new Map<number, ImageBitmap>();
-  pending = new Set<number>();
-  rank = 3;
-  near = NEAR;
-  private got = 0;
-  gone = false;
-  private enough: () => void = () => {};
-  /** enough frames to start: the ones in between keep coming while it plays */
-  ready = new Promise<void>((done) => { this.enough = done; });
-  constructor(public id: Key, public set: "d" | "m", private changed: () => void) {
-    this.count = sequences[id][set];
-  }
-  /** `k` is its place among the clips of the project. */
-  load(k: number) {
-    const asked = new Set<number>();
-    [8, 4, 2, 1].forEach((step, level) => {
-      for (let i = 0; i < this.count; i += step) if (!asked.has(i)) { asked.add(i); line.push({ clip: this, i, turn: level * 100 + k }); }
-    });
-    pump();
-  }
-  /** Says if it is over with this file: a file that was stopped has to come again. */
-  async fetch(i: number, signal: AbortSignal) {
-    try {
-      const r = await fetch(frame(this.id, this.set, i), { signal, priority: "low" });
-      const blob = r.ok ? await r.blob() : undefined;
-      if (this.gone) return true;
-      this.blobs[i] = blob;
-      this.changed();
-    } catch { if (signal.aborted) return false; }
-    this.got++;
-    if (this.got === Math.ceil(this.count / 4)) this.enough();
-    return true;
-  }
-  /** Best decoded frame for position i, while the exact one is being decoded. */
-  at(i: number) {
-    for (let d = 0; d <= this.near; d++) for (const k of d ? [i + d, i - d] : [i]) this.decode(k);
-    if (this.near || this.bitmaps.has(i)) for (const [k, b] of this.bitmaps) if (Math.abs(k - i) > this.near * 2) { b.close(); this.bitmaps.delete(k); }
-    let best = -1;
-    for (const k of this.bitmaps.keys()) if (best < 0 || Math.abs(k - i) < Math.abs(best - i)) best = k;
-    if (best < 0) this.decodeNearest(i);
-    return this.bitmaps.get(best);
-  }
-  private decodeNearest(i: number) {
-    let best = -1;
-    this.blobs.forEach((b, k) => { if (b && (best < 0 || Math.abs(k - i) < Math.abs(best - i))) best = k; });
-    if (best >= 0) this.decode(best);
-  }
-  private decode(k: number) {
-    const blob = this.blobs[k];
-    if (!blob || this.bitmaps.has(k) || this.pending.has(k)) return;
-    this.pending.add(k);
-    createImageBitmap(blob).then((b) => { if (this.gone) return b.close(); this.bitmaps.set(k, b); this.changed(); }, () => {}).finally(() => this.pending.delete(k));
-  }
-  rest() { for (const b of this.bitmaps.values()) b.close(); this.bitmaps.clear(); }
-  /** The visitor went to another page: stop downloading and free everything. */
-  end() { this.gone = true; for (const [job, stop] of flying) if (job.clip === this) stop.abort(); for (let k = line.length; k--; ) if (line[k].clip === this) line.splice(k, 1); this.rest(); this.blobs = []; }
-}
+  float y = (high - gl_FragCoord.y) / max(menu, 1.), out_ = y > 1. ? 0. : y > .55 ? mix(.7, 0., (y - .55) / .45) : mix(.85, .7, y / .55);
+  gl_FragColor = c * alpha * mix(1., smoothstep(soft.x, soft.y, v.y), soft.z) * (1. - out_ * step(1., menu));
+}`;
 
 export type Place = {
-  /** where in the original scene this clip was cut from: x, y, width, height */
+  /** where in the original scene this film was cut from: x, y, width, height */
   box: [number, number, number, number];
   /** screen px per scene px */
   scale: number;
@@ -94,6 +24,8 @@ export type Place = {
   from: [number, number];
   to: [number, number];
   alpha?: number;
+  /** the picture vanishes between these two heights of the scene, and how much of that is on (0 to 1) */
+  soft?: [number, number, number];
 };
 
 /** Where the product rests on an upright screen: its scale, and the y of its top. */
@@ -102,66 +34,79 @@ export type Spot = { s: number; y: number };
 export class Player {
   w = 0; h = 0;
   spot: Spot | null = null;
-  private clips = new Map<Key, Clip>();
-  private ctx: CanvasRenderingContext2D;
-  private raf = 0;
-  private last?: Clip;
-  private asked = false;
+  /** the middle of the space that the name leaves for the product */
+  gap: number | null = null;
+  private films = new Map<Key, Film>();
+  private drawn = new Set<Film>();
+  private gl: WebGLRenderingContext | null;
+  private at: Record<string, WebGLUniformLocation | null> = {};
+  private raf = 0; private dpr = 1; private top = 0;
   private paint: () => void = () => {};
   constructor(private canvas: HTMLCanvasElement, ids: Key[]) {
-    this.ctx = canvas.getContext("2d")!;
+    this.gl = canvas.getContext("webgl", { alpha: true, antialias: false, depth: false });
     const set = Math.min(innerWidth, innerHeight) < 600 ? "m" : "d";
-    for (const id of ids) this.clips.set(id, new Clip(id, set, () => this.redraw()));
-    this.resize();
+    for (const id of ids) this.films.set(id, new Film(id, set, () => this.redraw()));
+    canvas.addEventListener("webglcontextlost", (e) => { e.preventDefault(); for (const f of this.films.values()) f.lost(); });
+    canvas.addEventListener("webglcontextrestored", () => { this.setup(); this.redraw(); });
+    this.setup(); this.resize();
   }
-  /** Loads every clip. */
-  load() {
-    const all = [...this.clips.values()];
-    if (!this.asked) { this.asked = true; all.forEach((c, k) => c.load(k)); }
+  private setup() {
+    const { gl } = this; if (!gl) return;
+    const program = gl.createProgram();
+    for (const [kind, text] of [[gl.VERTEX_SHADER, VERTEX], [gl.FRAGMENT_SHADER, FRAGMENT]] as const) { const s = gl.createShader(kind)!; gl.shaderSource(s, text); gl.compileShader(s); gl.attachShader(program, s); }
+    gl.linkProgram(program); gl.useProgram(program);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW);
+    const p = gl.getAttribLocation(program, "p"); gl.enableVertexAttribArray(p); gl.vertexAttribPointer(p, 2, gl.FLOAT, false, 0, 0);
+    for (const n of ["box", "half_", "soft", "alpha", "menu", "high"]) this.at[n] = gl.getUniformLocation(program, n);
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   }
-  /** How soon its project is needed: 0 is the one on the screen, whose files go first. */
-  turn(rank: number) { for (const c of this.clips.values()) c.rank = rank; }
+  load() { for (const f of this.films.values()) f.load(); }
+  /** How soon its project is needed: 0 is the one on the screen, whose films go first. */
+  turn(rank: number) { for (const f of this.films.values()) f.rank = rank; }
   /** Resolves when there is enough to start. */
-  ready() {
-    this.load();
-    openLine();
-    return Promise.all([...this.clips.values()].map((c) => c.ready));
-  }
-  /** The story is over: its last frame is all that stays in memory. */
-  over() { for (const c of this.clips.values()) { c.near = 0; if (c !== this.last) c.rest(); } this.redraw(); }
-  /** The story goes back to its start, to be played again. */
-  again() { for (const c of this.clips.values()) c.near = NEAR; this.redraw(); }
+  ready() { this.load(); openLine(); return [...this.films.values()][0].until(); }
+  /** The story got to a picture that has not arrived. Resolves when half a second more is here. */
+  late(id: Key, i: number) { const f = this.films.get(id)!; return f.late(i) ? f.until(Math.round(i) + 30) : null; }
+  /** This browser can't open the films: only the end of the story can be shown. */
+  get plain() { return [...this.films.values()].some((f) => f.plain); }
+  /** The story is over: whatever is not on the screen rests. */
+  over() { for (const f of this.films.values()) if (!this.drawn.has(f)) f.rest(); }
   resize() {
-    const dpr = Math.min(devicePixelRatio, 2);
+    this.dpr = Math.min(devicePixelRatio, 2);
     this.w = this.canvas.clientWidth; this.h = this.canvas.clientHeight;
-    this.canvas.width = Math.round(this.w * dpr); this.canvas.height = Math.round(this.h * dpr);
-    this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    this.ctx.imageSmoothingQuality = "high";
+    this.canvas.width = Math.round(this.w * this.dpr); this.canvas.height = Math.round(this.h * this.dpr);
     this.redraw();
   }
   onPaint(fn: () => void) { this.paint = fn; this.redraw(); }
-  redraw() { if (!this.raf) this.raf = requestAnimationFrame(() => { this.raf = 0; this.ctx.clearRect(0, 0, this.w, this.h); this.paint(); }); }
-  /** Gets the first frames of the next clip ready, so the change from one to the other has no gap. */
-  warm(id: Key) { this.clips.get(id)!.at(0); }
-  draw(id: Key, t: number, p: Place) {
-    if (p.alpha === 0) return;
-    const c = (this.last = this.clips.get(id)!);
-    const b = c.at(Math.round(Math.min(1, Math.max(0, t)) * (c.count - 1)));
-    if (!b) return;
-    const [x, y, w, h] = p.box, s = p.scale;
-    this.ctx.globalAlpha = p.alpha ?? 1;
-    this.ctx.drawImage(b, p.to[0] + (x - p.from[0]) * s, p.to[1] + (y - p.from[1]) * s, w * s, h * s);
-    this.ctx.globalAlpha = 1;
+  redraw() {
+    if (!this.raf) this.raf = requestAnimationFrame(() => {
+      const { gl } = this; this.raf = 0;
+      if (!gl || gl.isContextLost() || !this.w) return;
+      gl.viewport(0, 0, this.canvas.width, this.canvas.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+      this.top = 0; this.drawn.clear();
+      this.paint();
+    });
   }
-  /** The picture fades out under the menu, so the menu can be read. */
-  clearTop(px: number) {
-    const g = this.ctx.createLinearGradient(0, 0, 0, px);
-    g.addColorStop(0, "rgb(0 0 0 / .85)"); g.addColorStop(0.55, "rgb(0 0 0 / .7)"); g.addColorStop(1, "rgb(0 0 0 / 0)");
-    this.ctx.globalCompositeOperation = "destination-out";
-    this.ctx.fillStyle = g; this.ctx.fillRect(0, 0, this.w, px);
-    this.ctx.globalCompositeOperation = "source-over";
+  /** Gets the first pictures of a film ready, so the change from one to the other has no gap. */
+  warm(id: Key) { if (this.gl) this.films.get(id)!.picture(0, this.gl); }
+  /** Paints picture `i` of a film. There are 60 for every second. `place` can depend on the picture that is really there, which on a busy phone may be one or two behind. */
+  draw(id: Key, i: number, place: Place | ((i: number) => Place)) {
+    const { gl, at } = this, f = this.films.get(id)!;
+    if (!gl) return;
+    this.drawn.add(f);
+    if (!f.picture(i, gl)) return;
+    const { box: [x, y, w, h], scale: s, from, to, alpha = 1, soft } = typeof place === "function" ? place(f.plain ? i : Math.max(0, f.shown)) : place;
+    gl.bindTexture(gl.TEXTURE_2D, f.texture);
+    gl.uniform4f(at.box, (2 * (to[0] + (x - from[0]) * s)) / this.w - 1, 1 - (2 * (to[1] + (y - from[1]) * s)) / this.h, (2 * w * s) / this.w, (-2 * h * s) / this.h);
+    gl.uniform3f(at.half_, ...f.layout);
+    gl.uniform3f(at.soft, ...(soft ? [(soft[0] - y) / h, (soft[1] - y) / h, soft[2]] as const : [0, 1, 0] as const));
+    gl.uniform1f(at.alpha, alpha); gl.uniform1f(at.menu, this.top * this.dpr); gl.uniform1f(at.high, this.canvas.height);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }
-  /** Free decoded frames when the world is far away. */
-  rest() { for (const c of this.clips.values()) c.rest(); }
-  destroy() { cancelAnimationFrame(this.raf); for (const c of this.clips.values()) c.end(); }
+  /** Whatever is painted from here on fades out under the menu, so the menu can be read. */
+  clearTop(px: number) { this.top = px; }
+  /** Free the decoders when the project is far away. */
+  rest() { for (const f of this.films.values()) f.rest(); }
+  destroy() { cancelAnimationFrame(this.raf); for (const f of this.films.values()) f.end(); this.gl?.getExtension("WEBGL_lose_context")?.loseContext(); }
 }

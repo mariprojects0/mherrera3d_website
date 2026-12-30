@@ -3,7 +3,7 @@
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
-import { closeLine } from "@/lib/player";
+import { closeLine } from "@/lib/films";
 import { stroke, wingHeight, wings } from "@/lib/wipe";
 import { ground } from "@/lib/works";
 

@@ -10,7 +10,7 @@ import { Wings } from "./Wings";
 /** `size`: width and height of the product at the end of its clip, in scene px. `over`: how much of the name it covers. `wide`: the most it may take of the screen's width.
  *  `below`: the name goes under the product instead of over it. */
 type Share = { size: [number, number]; over: number; wide: number; below?: boolean };
-const PATIENCE = 2.5; //  the most it waits for its files, in seconds
+const PATIENCE = 2.5; //  the most it waits for its film, in seconds
 const MENU = 74, GAP = 14; // px kept free for the menu, and between the product and the text
 
 export type WorldProps = {
@@ -27,6 +27,8 @@ export type WorldProps = {
   clips: Key[];
   /** draw the render for the second s of the story */
   paint: (player: Player, s: number) => void;
+  /** the film and the picture that the second s needs */
+  needs: (s: number) => [Key, number];
   /** move the name and anything else */
   words: (tl: gsap.core.Timeline, q: (s: string) => Element[]) => void;
   /** when the short line and the button appear */
@@ -36,19 +38,25 @@ export type WorldProps = {
   children: ReactNode;
 };
 
-export function World({ place, id, name, say, ink, seconds, clips, paint, words, way, share, children }: WorldProps) {
+export function World({ place, id, name, say, ink, seconds, clips, paint, needs, words, way, share, children }: WorldProps) {
   const deck = useContext(DeckContext), root = useRef<HTMLElement>(null), pin = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
     const el = root.current!, box = pin.current!;
     const player = new Player(canvas.current!, clips);
     const at = { s: 0 };
-    let visit = 0, timer: ReturnType<typeof setTimeout>;
+    let visit = 0, timer: ReturnType<typeof setTimeout>, slow = false;
+    const patience = () => new Promise<void>((r) => setTimeout(() => { slow = true; r(); }, PATIENCE * 1000));
     player.onPaint(() => paint(player, at.s));
 
     const ctx = gsap.context((self) => {
       const tl = gsap.timeline({ paused: true, defaults: { ease: "none" }, onComplete: () => player.over() });
-      tl.to(at, { s: seconds, duration: seconds, onUpdate: () => player.redraw() }, 0);
+      tl.to(at, { s: seconds, duration: seconds, onUpdate: () => {
+        player.redraw();
+        // a slow connection: the story waits a moment instead of skipping pictures, unless it has waited too long already
+        const late = !slow && !tl.paused() && player.late(...needs(at.s)), mine = visit;
+        if (late) { tl.pause(); Promise.race([late, patience()]).then(() => { if (mine === visit) tl.play(); }); }
+      } }, 0);
       const q = self!.selector as (s: string) => Element[];
       words(tl, q);
       tl.set(q(".tag"), { autoAlpha: 1 }, way).fromTo(q(".tag > *"), { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, stagger: 0.12, ease: "power3.out" }, way);
@@ -60,12 +68,12 @@ export function World({ place, id, name, say, ink, seconds, clips, paint, words,
         // the story starts when the wings are about to leave, if there are enough pictures
         arrive: (wait) => {
           const mine = ++visit;
-          Promise.all([new Promise((r) => { timer = setTimeout(r, wait); }), Promise.race([player.ready(), new Promise((r) => setTimeout(r, PATIENCE * 1000))])]).then(() => { if (mine === visit) tl.play(); });
+          Promise.all([new Promise((r) => { timer = setTimeout(r, wait); }), Promise.race([player.ready(), patience()])]).then(() => { if (mine !== visit) return; if (player.plain) tl.progress(1); else tl.play(); });
         },
         // whoever comes back up from below finds it finished, and so does whoever lands further down the page
         finish: () => { visit++; tl.progress(1); },
         // whoever is above it again will see the story from the start
-        forget: () => { visit++; tl.pause(0); player.again(); },
+        forget: () => { visit++; slow = false; tl.pause(0); player.redraw(); },
       });
     }, el);
 
@@ -76,6 +84,8 @@ export function World({ place, id, name, say, ink, seconds, clips, paint, words,
     const stage = box.querySelector<HTMLElement>(".stage")!, tag = box.querySelector<HTMLElement>(".tag")!, word = box.querySelector<HTMLElement>(".fit span")!;
     const settle = () => {
       const w = stage.clientWidth, name = word.offsetHeight, room = tag.offsetTop - GAP - MENU, { size, over, wide, below } = share;
+      const [a, b] = [...box.querySelectorAll<HTMLElement>(".fit span")];
+      player.gap = b && a.offsetTop === b.offsetTop ? (a.offsetLeft + a.offsetWidth + b.offsetLeft) / 2 + a.parentElement!.offsetLeft : null;
       if (w >= stage.clientHeight || !name) { stage.style.removeProperty("--name"); player.spot = null; player.redraw(); return; }
       const free = name * (1 - over), s = Math.min((wide * w) / size[0], (room - free) / size[1]), top = MENU + (room - free - size[1] * s) * 0.45;
       stage.style.setProperty("--name", `${below ? top + size[1] * s - name * over : top}px`);

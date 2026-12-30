@@ -40,7 +40,9 @@ python3 scripts/serve.py   # shows "out" at http://localhost:4190
 
 ## How the renders move
 
-`pnpm sequences` turns transparent PNG renders into light WebP sequences in `public/seq`, one set for computers and one for phones. `lib/player.ts` loads them and draws them on a canvas. Only the project on the screen and the next one are downloaded.
+`pnpm films` turns transparent PNG renders into small films in `public/seq`, 60 pictures per second, one for computers and one for phones. Blender's own encoder makes them (`blender/film.py`). A film can't keep a transparent background, so each one has two halves: the picture, and its transparency in grey. `lib/films.ts` downloads them and takes their pictures out one by one, and `lib/player.ts` puts the halves together and paints them. Only the project on the screen and the next one are downloaded. The few browsers that can't open the films show the last picture (`end.webp`).
+
+Halo joins two renders in one camera move: `components/worlds.tsx` keeps the flower the same size in both while one gives way to the other. If either render changes, measure the flower again (`FLOWER`).
 
 The home page is a deck: the screens lie one over the other and stay still, and the scroll only says which one is on top (`lib/deck.ts`). When it passes a mark, the wings bring the next project by themselves (`lib/flight.ts`), and its story plays every time someone comes down to it. The shape of the wings is drawn once and then only moved, which is light for a phone.
 
@@ -48,7 +50,7 @@ The home page is a deck: the screens lie one over the other and stay still, and 
 
 The 3D logo, `public/logo/logo_3d.glb`, is compressed. After exporting a new one: `npx @gltf-transform/cli@4.5.1 meshopt new.glb public/logo/logo_3d.glb --level medium`.
 
-Browsers keep the logo and the sequences for a month (`public/_headers`). Their addresses end in a mark that changes when any of them changes (`next.config.mjs`, `lib/files.ts`), so a new version shows at once.
+Browsers keep the logo and the films for a month (`public/_headers`). Their addresses end in a mark that changes when any of them changes (`next.config.mjs`, `lib/files.ts`), so a new version shows at once.
 
 `blender/breakdown.py` renders every part of a product on its own, in its place, and writes how far it travels. `pnpm thumbs breakdown` trims those layers and writes their outline to `lib/breakdown.json`, and the page moves them. `blender/plans.py` says how each product comes apart, and `blender/coffee.py` renders the tins without background. None of them saves the original .blend.
 
