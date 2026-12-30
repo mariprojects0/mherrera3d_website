@@ -192,6 +192,12 @@ html:has(.sheet[open]) { overflow: hidden; }
 .broken :is(button, a) { padding: 10px 20px; border: 1.5px solid; border-radius: 99px; font-weight: 600; text-decoration: none; }
 .broken small { color: var(--dim); overflow-wrap: anywhere; }
 
+/* ---------- an address that does not exist ---------- */
+.lost { min-height: 100dvh; display: grid; align-content: center; justify-items: center; gap: 26px; padding: 40px var(--pad); text-align: center; background: radial-gradient(75% 65% at 50% 46%, #4a3a2e, #241b15 60%, #17110d); }
+.lost svg { width: clamp(120px, 16vw, 190px); color: #e2d9cc; }
+.lost h1 { font: 800 clamp(32px, 5vw, 68px)/1 var(--display); letter-spacing: -.03em; }
+.lost a { padding: 12px 24px; border: 1.5px solid; border-radius: 99px; font-weight: 600; text-decoration: none; }
+
 /* ---------- 3D projects: one screen, nothing to scroll ---------- */
 .viewer { --bg: var(--night); --fg: var(--paper); --card: #1f1814; --face: var(--display); --heavy: 800;
   position: fixed; inset: 0; height: 100dvh; overflow: hidden; display: grid; grid-template: auto minmax(0, 1fr) / minmax(340px, 37%) minmax(0, 1fr); background: var(--bg); color: var(--fg); }

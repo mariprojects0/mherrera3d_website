@@ -9,7 +9,8 @@
     "deploy": "wrangler deploy",
     "sequences": "node scripts/make-sequences.mjs",
     "thumbs": "node scripts/make-thumbs.mjs",
-    "pages": "node scripts/make-pages.mjs"
+    "pages": "node scripts/make-pages.mjs",
+    "share": "node scripts/make-share.mjs"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.9",

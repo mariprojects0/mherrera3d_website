@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { Anton, Cormorant, Fraunces, IBM_Plex_Mono, Instrument_Sans, Nunito, Syne } from "next/font/google";
 import { Passage } from "@/components/Passage";
 import { retry } from "@/lib/retry";
+import { share } from "@/lib/share";
 import "./globals.css";
 
 // The site speaks in Syne and Instrument Sans. Each project brings the type of its own film.
@@ -19,7 +20,8 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://marianaherreratovar.com"), alternates: { canonical: "./" },
   title: { default: "Mariana Herrera Tovar | 3D Artist & Motion Designer", template: "%s | Mariana Herrera Tovar" },
   description: "3D product animation and title sequences by Mariana Herrera Tovar, a 3D motion designer from Colombia based in Atlanta.",
-  icons: { icon: "/logo/mark.svg" },
+  icons: { icon: [{ url: "/favicon.ico", sizes: "32x32" }, { url: "/icon.svg", type: "image/svg+xml" }], apple: "/apple-touch-icon.png" },
+  ...share("home", "The logo of Mariana Herrera Tovar in metal"),
 };
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#000000" };
 
